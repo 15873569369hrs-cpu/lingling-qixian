@@ -1,10 +1,10 @@
 metadata:
   app_name: Xime
-  app_version: ">=2.4.2"
+  app_version: ">=2.5.0"
   platform: android
   config_version: 1
   generator: "Xime Config Generator" # 暂时无用
-  modified_time: "2026-06-18"
+  modified_time: "2026-07-05"
 
 xime_index:
   # 方案/插件/模型市场索引端点（ximeiorg/xime-index）。
@@ -110,6 +110,10 @@ keyboard:
     elevation: 1
     shape_radius: 8
   qwerty:
+    # ── 按键布局模式 ──
+    # standard: 默认布局（主文字居中，下滑提示在底部）
+    # compact: 紧凑布局（主文字在左上，下滑提示占满键帽中部）
+    button_layout: standard
     keys:
       # ── 第一行 ──
       # long_press 顺序：小写 → 大写 → 带变音符号的相似字母
@@ -152,6 +156,10 @@ keyboard:
    
   # 英文键盘布局
   qwerty_en:
+    # ── 按键布局模式 ──
+    # standard: 默认布局（主文字居中，下滑提示在底部）
+    # compact: 紧凑布局（主文字在左上，下滑提示占满键帽中部）
+    button_layout: standard
     keys:
       # ── 第一行 ──
       q: { tap: "q", swipe_up: "1", long_press: { display: "bubble", values: ["q", "Q"] } }
