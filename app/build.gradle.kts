@@ -99,7 +99,7 @@ android {
         // 安装身份（对外）与源码 namespace（内部）分离：
         // applicationId 使用 CyIME 自己的包名，namespace 保留 com.kingzcheung.xime，
         // 以便继续跟踪上游、避免大规模移动源码目录。
-        applicationId = "com.cyletix.cyime"
+        applicationId = "com.aime.ime"
         minSdk = libs.versions.androidMinSdk.get().toInt()
         targetSdk = libs.versions.androidTargetSdk.get().toInt()
         // 按发布批次定号：兼容修复升 PATCH，兼容功能升 MINOR 并归零 PATCH。
@@ -115,7 +115,7 @@ android {
 
         // NDK 配置
         ndk {
-            abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            abiFilters += listOf("arm64-v8a")
         }
 
         // 构建信息
@@ -395,6 +395,7 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.core)
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     testImplementation("org.mockito:mockito-core:5.23.0")
+    testImplementation("com.squareup.okhttp3:mockwebserver3:5.4.0")
     testImplementation("org.mockito.kotlin:mockito-kotlin:6.3.0")
     // JVM 单测使用真实 org.json 实现（android.jar 内为抛异常的 stub）
     testImplementation("org.json:json:20240303")

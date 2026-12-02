@@ -1,0 +1,20 @@
+[
+  {"name": "gemini_hen_to_jiqi", "persona": "gemini", "src": "今天很累。", "raw": "今天本猫猫很累。", "expect": "今天本猫猫极其累！", "needs_retry": false},
+  {"name": "gemini_tai_to_jiqi", "persona": "gemini", "src": "你说得太过分了。", "raw": "这话太伤人，本猫猫要哈气了。", "expect": "这话极其伤人，本猫猫要哈气了！", "needs_retry": false},
+  {"name": "gemini_zhende_not_replaced", "persona": "gemini", "src": "真的不想干了。", "raw": "本猫猫真的不想干了。", "expect": "本猫猫真的不想干了，极其！", "needs_retry": false},
+  {"name": "gemini_adj_insert", "persona": "gemini", "src": "这事好麻烦。", "raw": "本猫猫觉得这事麻烦。", "expect": "本猫猫觉得这事极其麻烦！", "needs_retry": false},
+  {"name": "gemini_add_benmaomao_replace_wo", "persona": "gemini", "src": "我知道了。", "raw": "我收到了！逻辑极其清晰！", "expect": "本猫猫收到了！逻辑极其清晰！", "needs_retry": false},
+  {"name": "gemini_add_benmaomao_prefix", "persona": "gemini", "src": "晚安。", "raw": "祝你拥有一个极其香甜的夜晚！", "expect": "本猫猫觉得，祝你拥有一个极其香甜的夜晚！", "needs_retry": false},
+  {"name": "gemini_women_not_replaced", "persona": "gemini", "src": "我们走吧。", "raw": "我们极其快地走吧。", "expect": "本猫猫觉得，我们极其快地走吧！", "needs_retry": false},
+  {"name": "gemini_question_end", "persona": "gemini", "src": "你想说啥？", "raw": "本猫猫问你，核心极其模糊，是什么？", "expect": "本猫猫问你，核心极其模糊，是什么？！", "needs_retry": false},
+  {"name": "gemini_keep_emoji_digits", "persona": "gemini", "src": "明天 9:30 开会，PPT 还没做😭", "raw": "明天 9:30 开会，本猫猫的 PPT 极其没做😭", "expect": "明天 9:30 开会，本猫猫的 PPT 极其没做😭", "needs_retry": false},
+  {"name": "deepseek_no_exclaim", "persona": "deepseek", "src": "我受够了！", "raw": "这事！我受够了!", "expect": "这事。我受够了。", "needs_retry": false},
+  {"name": "grok_long_split", "persona": "grok", "src": "今天加班到十点，真的不想干了，老板还在群里发消息。", "raw": "加班到十点，老板还在群里刷屏，这班谁爱上谁上。", "expect": "加班到十点。老板还在群里刷屏。这班谁爱上谁上。", "needs_retry": false},
+  {"name": "grok_short_kept", "persona": "grok", "src": "好的。", "raw": "行，继续。", "expect": "行，继续。", "needs_retry": false},
+  {"name": "grok_keep_time", "persona": "grok", "src": "明天 9:30 开会，PPT 还没做😭", "raw": "9:30 开会，PPT 还空着😭", "expect": "9:30 开会，PPT 还空着😭", "needs_retry": false},
+  {"name": "too_long_retry", "persona": "deepseek", "src": "好的，我明白你的意思了。", "raw": "这话我记下了。这事我心里有数，我会慢慢想清楚再说，你先别急。", "needs_retry": true},
+  {"name": "short_input_floor", "persona": "grok", "src": "嗯", "raw": "嗯，行吧，随你。", "expect": "嗯，行吧，随你。", "needs_retry": false},
+  {"name": "forbidden_retry", "persona": "claude", "src": "我不想回答。", "raw": "作为一个AI，我不想回答。", "needs_retry": true},
+  {"name": "gpt_short_src_hedging_allowed", "persona": "gpt", "src": "谢谢你昨天帮我搬家。", "raw": "当然，谢谢你昨天帮我搬家，不过需要说明的是，这份感谢是真心的，不是客套。", "expect": "当然，谢谢你昨天帮我搬家，不过需要说明的是，这份感谢是真心的，不是客套。", "needs_retry": false},
+  {"name": "claude_untouched", "persona": "claude", "src": "我知道了。", "raw": "收到，我会记住这个信息。", "expect": "收到，我会记住这个信息。", "needs_retry": false}
+]

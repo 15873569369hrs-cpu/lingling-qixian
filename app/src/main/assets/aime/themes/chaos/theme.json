@@ -1,0 +1,24 @@
+{
+  "id": "chaos",
+  "name": "混合",
+  "keyStyle": "glitch",
+  "primary": "#8A6FD1",
+  "light": {
+    "keyboardBg": "#EEE8F6",
+    "keyBg": "#FFFFFF",
+    "keyText": "#2A1F3D",
+    "specialKey": "#5B3FA8",
+    "specialKeyText": "#FFFFFF",
+    "accent": "#8A6FD1",
+    "candidateText": "#2A1F3D"
+  },
+  "dark": {
+    "keyboardBg": "#231D30",
+    "keyBg": "#3F3653",
+    "keyText": "#F2EEF6",
+    "specialKey": "#4C3D73",
+    "specialKeyText": "#FFFFFF",
+    "accent": "#8A6FD1",
+    "candidateText": "#F2EEF6"
+  }
+}

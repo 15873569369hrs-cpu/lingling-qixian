@@ -1,0 +1,24 @@
+{
+  "id": "doubao",
+  "name": "豆包",
+  "keyStyle": "badge",
+  "primary": "#6B7BEF",
+  "light": {
+    "keyboardBg": "#E8ECFB",
+    "keyBg": "#FFFFFF",
+    "keyText": "#1F2A6B",
+    "specialKey": "#4452C8",
+    "specialKeyText": "#FFFFFF",
+    "accent": "#6B7BEF",
+    "candidateText": "#1F2A6B"
+  },
+  "dark": {
+    "keyboardBg": "#1E1F34",
+    "keyBg": "#38395A",
+    "keyText": "#F2EEF6",
+    "specialKey": "#3B4483",
+    "specialKeyText": "#FFFFFF",
+    "accent": "#6B7BEF",
+    "candidateText": "#F2EEF6"
+  }
+}

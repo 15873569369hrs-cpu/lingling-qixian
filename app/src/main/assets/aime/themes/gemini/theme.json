@@ -1,0 +1,24 @@
+{
+  "id": "gemini",
+  "name": "极其猫",
+  "keyStyle": "catpaw",
+  "primary": "#C77FD8",
+  "light": {
+    "keyboardBg": "#F3E6F8",
+    "keyBg": "#FFFFFF",
+    "keyText": "#3D2150",
+    "specialKey": "#8E44AB",
+    "specialKeyText": "#FFFFFF",
+    "accent": "#C77FD8",
+    "candidateText": "#3D2150"
+  },
+  "dark": {
+    "keyboardBg": "#2B2031",
+    "keyBg": "#4D3A55",
+    "keyText": "#F2EEF6",
+    "specialKey": "#6D4677",
+    "specialKeyText": "#FFFFFF",
+    "accent": "#C77FD8",
+    "candidateText": "#F2EEF6"
+  }
+}

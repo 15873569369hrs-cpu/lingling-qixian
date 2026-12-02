@@ -1,0 +1,24 @@
+{
+  "id": "claude",
+  "name": "Claude",
+  "keyStyle": "petal",
+  "primary": "#E8915C",
+  "light": {
+    "keyboardBg": "#F6E6D6",
+    "keyBg": "#FFF8EF",
+    "keyText": "#4A2412",
+    "specialKey": "#B05A2C",
+    "specialKeyText": "#FFFFFF",
+    "accent": "#E8915C",
+    "candidateText": "#4A2412"
+  },
+  "dark": {
+    "keyboardBg": "#302220",
+    "keyBg": "#543E3A",
+    "keyText": "#F2EEF6",
+    "specialKey": "#805033",
+    "specialKeyText": "#FFFFFF",
+    "accent": "#E8915C",
+    "candidateText": "#F2EEF6"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "grok",
+  "name": "Grok",
+  "keyStyle": "goldedge",
+  "primary": "#C9A227",
+  "light": {
+    "keyboardBg": "#000000",
+    "keyBg": "#0A0A0A",
+    "keyText": "#D4AF37",
+    "specialKey": "#1A1608",
+    "specialKeyText": "#D4AF37",
+    "accent": "#C9A227",
+    "candidateText": "#D4AF37"
+  },
+  "dark": {
+    "keyboardBg": "#000000",
+    "keyBg": "#0A0A0A",
+    "keyText": "#D4AF37",
+    "specialKey": "#1A1608",
+    "specialKeyText": "#D4AF37",
+    "accent": "#C9A227",
+    "candidateText": "#D4AF37"
+  }
+}
