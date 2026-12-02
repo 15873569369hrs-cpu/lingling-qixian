@@ -16,6 +16,11 @@ object AimeThemeLoader {
                 context.assets.open("$DIR/$id/theme.json").bufferedReader().use { parseAimeTheme(it.readText()) }
             }.onSuccess { out[it.id] = it }.onFailure { Log.w("AimeTheme", "skip $id: ${it.message}") }
         }
+        // 导入的人格包：files/aime/personas/<id>/theme.json，同 id 覆盖内置。
+        java.io.File(context.filesDir, "aime/personas").listFiles().orEmpty().sortedBy { it.name }.forEach { dir ->
+            val f = java.io.File(dir, "theme.json")
+            if (f.isFile) runCatching { parseAimeTheme(f.readText()) }.onSuccess { out[it.id] = it }
+        }
         themes = out
         return out
     }

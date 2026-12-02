@@ -55,6 +55,8 @@ object AimeController {
 
     // —— UI 状态 ——
     val barVisible = mutableStateOf(true)
+    /** 人格条上的顺序：内置 7 位 + 导入的人格。 */
+    val personaIds = mutableStateOf(ORDER)
     val persona = mutableStateOf("deepseek")
     val mixIds = mutableStateOf(listOf<String>())
     val autoConvert = mutableStateOf(false)
@@ -78,6 +80,11 @@ object AimeController {
 
     fun attach(context: Context, host: AimeHost) {
         this.host = host
+        init(context)
+    }
+
+    /** 设置页与输入法服务共用；只初始化一次。 */
+    fun init(context: Context) {
         if (::app.isInitialized) return
         app = context.applicationContext
         prefs = AimePrefs.of(app)
@@ -103,11 +110,28 @@ object AimeController {
             File(app.filesDir, "aime/personas").listFiles().orEmpty().filter { File(it, "persona.json").isFile }
                 .associate { "${it.name}/persona.json" to File(it, "persona.json").readText() }
         }
-        return PersonaRepository(listOf(assets, user)).also { repo = it }
+        return PersonaRepository(listOf(assets, user)).also { r ->
+            repo = r
+            val extra = r.all().map { it.id }.filter { it !in ORDER }
+            scope.launch { personaIds.value = ORDER.dropLast(1) + extra + ORDER.last() }
+        }
     }
 
+    /** 「测试连接」：用固定样例句走一次完整转换。返回 (耗时毫秒, 结果或原因)。 */
+    suspend fun testProvider(cfg: ProviderConfig, personaId: String = "deepseek"): Pair<Long, String> = withContext(Dispatchers.IO) {
+        val t = Transformer(loadRepo(), backend, providerFor = { cfg }, mode = { BackendMode.REMOTE }, timeoutMs = { 10_000L })
+        val r = t.run(TransformRequest(personaId, null, SAMPLE, 1, manual = true))
+        r.latencyMs to (if (r.fellBack) "失败：${r.error ?: "未知"}" else r.candidates.first())
+    }
+
+    const val SAMPLE = "今天加班到十点，真的不想干了。"
+
     /** 导入人格包后调用。 */
-    fun reloadPersonas() { repo = null; scope.launch(Dispatchers.IO) { loadRepo() } }
+    fun reloadPersonas() {
+        repo = null
+        com.kingzcheung.xime.aime.ui.AimeImages.invalidate()
+        scope.launch(Dispatchers.IO) { loadRepo(); AimeThemeLoader.load(app) }
+    }
 
     private fun providerFor(personaId: String): ProviderConfig? {
         val bind = prefs.personaBinding[personaId]
@@ -119,6 +143,8 @@ object AimeController {
     fun onStartInput(info: EditorInfo?) {
         if (!::app.isInitialized) return
         engine.clear(); snapshot = null; stale.value = false; notice.value = null; afterPick = null; pickedPending = false
+        // 设置页可能改过偏好：每次弹出键盘时同步一次。
+        persona.value = prefs.currentPersona; mixIds.value = prefs.mixIds; autoConvert.value = prefs.autoConvert
         if (prefs.autoConvert && prefs.backendMode != BackendMode.RULES) providerFor(persona.value)?.let(backend::prewarm)
     }
 

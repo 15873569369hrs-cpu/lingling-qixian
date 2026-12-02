@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.automirrored.twotone.MenuBook
 import androidx.compose.material.icons.twotone.Draw
+import androidx.compose.material.icons.twotone.Face
 import androidx.compose.material.icons.twotone.Swipe
 import androidx.compose.material.icons.twotone.Language
 import androidx.compose.material.icons.twotone.AppSettingsAlt
@@ -155,6 +156,14 @@ fun SettingsMainContent(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item { SettingsSearchField(searchQuery, { searchQuery = it }) }
+            // 七嘴八舌：一级入口放首位。
+            item {
+                SettingsSection(title = "七嘴八舌", searchKey = "AI 娘", content = {
+                    SettingsItem(icon = androidx.compose.material.icons.Icons.TwoTone.Face, title = "AI 娘", searchKey = "AI 娘 人格 服务商 模型推荐",
+                        subtitle = "一句话，七种腔调：人格、服务商、模型推荐、自动转换",
+                        onClick = { onNavigateToRoute(SettingsRoutes.Aime) }, showArrow = true)
+                })
+            }
             if (waitingModelBytes > 0) item {
                 SettingsSection(title = stringResource(R.string.section_model_download), searchKey = "模型下载", content = {
                     SettingsItem(

@@ -15,9 +15,15 @@ import java.util.concurrent.ConcurrentHashMap
 object AimeImages {
     private val cache = ConcurrentHashMap<String, ImageBitmap>()
 
-    fun load(context: Context, path: String): ImageBitmap? = cache[path] ?: runCatching {
-        context.assets.open(path).use { BitmapFactory.decodeStream(it) }?.asImageBitmap()
-    }.getOrNull()?.also { cache[path] = it }
+    /** 先找 assets；找不到再找导入人格包目录（aime/themes/<id>/x → files/aime/personas/<id>/x）。 */
+    fun load(context: Context, path: String): ImageBitmap? = cache[path] ?: (runCatching {
+        context.assets.open(path).use { BitmapFactory.decodeStream(it) }
+    }.getOrNull() ?: runCatching {
+        val user = java.io.File(context.filesDir, path.replaceFirst("aime/themes/", "aime/personas/"))
+        if (user.isFile) BitmapFactory.decodeFile(user.path) else null
+    }.getOrNull())?.asImageBitmap()?.also { cache[path] = it }
+
+    fun invalidate() = cache.clear()
 
     @Composable
     fun rememberImage(path: String): ImageBitmap? {

@@ -225,6 +225,12 @@ fun SettingsScreen(
                 onOpenSettings = { id -> navController.navigate("${SettingsRoutes.PluginSettings}/$id") },
             )
         }
+        composable(SettingsRoutes.Aime) {
+            com.kingzcheung.xime.aime.settings.AimeSettingsScreen(
+                onBack = { navController.popBackStack() },
+                onOpenKeyboardSettings = { navController.navigate(SettingsRoutes.KeyEffect) },
+            )
+        }
         composable(SettingsRoutes.Theme) {
             ThemeSettingsContent(
                 onBack = { navController.popBackStack() },

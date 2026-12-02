@@ -3,6 +3,8 @@ package com.kingzcheung.xime.ui.settings
 object SettingsRoutes {
     const val HardwareKeyboard = "hardware_keyboard"
     const val Main = "main"
+    /** 七嘴八舌：AI 娘设置（子页在页内切换）。 */
+    const val Aime = "aime"
     const val Schema = "schema"
     /** 「已安装的方案」并直接开始选文件导入（语言与方案页的「导入方案」）。 */
     const val SchemaImport = "schema_import"

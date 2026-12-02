@@ -102,7 +102,7 @@ private fun PersonaBar(c: BarColors) {
     Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            for (id in AimeController.ORDER) {
+            for (id in AimeController.personaIds.value) {
                 val selected = id == current
                 Box(Modifier.size(38.dp).combinedClickable(
                     onClick = { feedback(); AimeController.selectPersona(id) },
@@ -128,7 +128,7 @@ private fun Avatar(id: String, sizeDp: Int, selected: Boolean, c: BarColors) {
     Box(Modifier.size(sizeDp.dp), contentAlignment = Alignment.Center) {
         Box(Modifier.size((sizeDp - 6).dp).clip(CircleShape).background(c.chip).alpha(if (selected) 1f else 0.72f)) {
             if (img != null) Image(img, NAMES[id], Modifier.size((sizeDp - 6).dp))
-            else Text(NAMES[id].orEmpty().take(1), Modifier.align(Alignment.Center), color = c.text, fontSize = 13.sp)
+            else Text((NAMES[id] ?: id).take(1), Modifier.align(Alignment.Center), color = c.text, fontSize = 13.sp)
         }
         Canvas(Modifier.size(sizeDp.dp)) {
             val w = 2.5.dp.toPx()
@@ -165,7 +165,7 @@ private fun TransformBar(c: BarColors) {
             Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 when (val s = state) {
-                    is TransformState.Loading -> Text("${NAMES[pid]}正在换腔调…", color = c.text, fontSize = 14.sp)
+                    is TransformState.Loading -> Text("${NAMES[pid] ?: pid}正在换腔调…", color = c.text, fontSize = 14.sp)
                     is TransformState.Done -> {
                         if (AimeController.stale.value) Tag("旧", c)
                         s.result.candidates.forEach { cand ->
