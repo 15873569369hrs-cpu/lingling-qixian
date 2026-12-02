@@ -148,7 +148,7 @@ private fun MainPage(onBack: () -> Unit, onOpenKeyboardSettings: () -> Unit, go:
                 item {
                     AimeCard("外观") {
                         val mode = com.kingzcheung.xime.settings.SettingsPreferences.getDarkMode(ctx)
-                        Text("键盘和应用的明暗（和 CyIME「主题与外观」是同一个设置）", style = MaterialTheme.typography.bodySmall)
+                        Text("键盘和应用的明暗（和「主题与外观」是同一个设置）", style = MaterialTheme.typography.bodySmall)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(0 to "浅色", 1 to "深色", 2 to "跟随系统").forEach { (m, label) ->
                                 FilterChip(mode == m, { com.kingzcheung.xime.settings.SettingsPreferences.setDarkMode(ctx, m); bump() }, { Text(label) })

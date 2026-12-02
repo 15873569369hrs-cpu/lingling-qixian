@@ -16,12 +16,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 
-/** 关于页里的「七嘴八舌素材」条目：点开显示 CREDITS.md（素材来源与 CC BY-NC-SA 署名）。 */
+/** 关于页里的「泠泠七弦素材」条目：点开显示 CREDITS.md（素材来源与 CC BY-NC-SA 署名）。 */
 @Composable
 fun AimeCreditsItem(row: @Composable (ImageVector, String, () -> Unit) -> Unit) {
     val ctx = LocalContext.current
     var open by remember { mutableStateOf(false) }
-    row(Icons.TwoTone.Face, "七嘴八舌素材") { open = true }
+    row(Icons.TwoTone.Face, "泠泠七弦素材") { open = true }
     if (open) {
         val text = remember { runCatching { ctx.assets.open("aime/CREDITS.md").bufferedReader().use { it.readText() } }.getOrDefault("") }
         AlertDialog(onDismissRequest = { open = false }, confirmButton = { TextButton({ open = false }) { Text("好") } },

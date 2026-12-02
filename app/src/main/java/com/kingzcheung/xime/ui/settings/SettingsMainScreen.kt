@@ -158,7 +158,7 @@ fun SettingsMainContent(
             item { SettingsSearchField(searchQuery, { searchQuery = it }) }
             // 七嘴八舌：一级入口放首位。
             item {
-                SettingsSection(title = "七嘴八舌", searchKey = "AI 娘", content = {
+                SettingsSection(title = "泠泠七弦", searchKey = "AI 娘", content = {
                     SettingsItem(icon = androidx.compose.material.icons.Icons.TwoTone.Face, title = "AI 娘", searchKey = "AI 娘 人格 服务商 模型推荐",
                         subtitle = "一句话，七种腔调：人格、服务商、模型推荐、自动转换",
                         onClick = { onNavigateToRoute(SettingsRoutes.Aime) }, showArrow = true)
@@ -422,7 +422,7 @@ fun SettingsMainContent(
                     )
                     SettingsItem(
                         icon = Icons.TwoTone.Info,
-                        title = stringResource(R.string.item_about_title), searchKey = "关于 CyIME",
+                        title = stringResource(R.string.item_about_title), searchKey = "关于 泠泠七弦",
                         subtitle = stringResource(R.string.item_about_summary),
                         onClick = onNavigateToAbout,
                         showArrow = true
