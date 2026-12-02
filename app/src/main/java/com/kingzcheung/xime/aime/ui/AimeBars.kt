@@ -193,7 +193,7 @@ private fun shortError(e: String?): String = when {
     e.startsWith("HTTP 429") -> "请求太频繁"
     e.contains("Timeout", true) || e.contains("timed out", true) -> "超时"
     e.contains("response-style") -> "模型在回答而不是改写"
-    else -> e.take(24)
+    else -> e.take(60)
 }
 
 @Composable

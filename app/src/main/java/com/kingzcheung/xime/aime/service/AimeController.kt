@@ -74,7 +74,13 @@ object AimeController {
         val r = repo ?: withContext(Dispatchers.IO) { loadRepo() }
         val t = Transformer(r, backend, providerFor = { providerFor(req.personaId) }, mode = { prefs.backendMode },
             timeoutMs = { if (req.manual) 8000L else 5000L })
-        withContext(Dispatchers.IO) { t.run(req) }
+        val cfg = providerFor(req.personaId)
+        Log.i(TAG, "convert persona=${req.personaId} mode=${prefs.backendMode} provider=${cfg?.id} model=${cfg?.model} " +
+            "keyLen=${cfg?.apiKey?.length ?: -1} len=${req.text.length}")
+        withContext(Dispatchers.IO) { t.run(req) }.also { r ->
+            // 错误信息已在 RemoteBackend 里脱敏，不含 Key。
+            Log.i(TAG, "result fellBack=${r.fellBack} retried=${r.retried} ms=${r.latencyMs} err=${r.error}")
+        }
     }
     private val debouncer = Debouncer(scope) { prefs.debounceMs }
 
@@ -148,22 +154,33 @@ object AimeController {
         if (prefs.autoConvert && prefs.backendMode != BackendMode.RULES) providerFor(persona.value)?.let(backend::prewarm)
     }
 
+    /**
+     * 每次按键/光标变化都会调到这里，所以这里只做内存判断。
+     * 读输入框是跨进程调用（getExtractedText），每个键都读会让打字明显卡顿，
+     * 所以推迟到停顿后在 [settle] 里读一次。
+     */
     fun onFieldChanged() {
-        if (!::app.isInitialized || !barVisible.value) return
+        if (!::app.isInitialized || !barVisible.value || host == null) return
+        val shown = engine.state.value
+        val resultShown = shown is TransformState.Done || shown is TransformState.Failed
+        if (!autoConvert.value && !resultShown && !pickedPending) { debouncer.cancel(); return }
+        debouncer.onTextChanged("") { settle() }
+    }
+
+    private fun settle() {
         val h = host ?: return
+        val whole = h.wholeText()
         val shown = engine.state.value
         if (shown is TransformState.Done || shown is TransformState.Failed) {
             val s = snapshot
-            if (s != null && !ReplaceGuard.canReplace(s, h.wholeText())) stale.value = true
+            if (s != null && !ReplaceGuard.canReplace(s, whole)) stale.value = true
         }
-        val info = h.editorInfo()
-        if (!AutoConvertGate.allowed(info?.inputType ?: 0, info?.imeOptions ?: 0, info?.packageName, h.isComposing(), prefs)) {
-            debouncer.cancel(); return
-        }
-        val now = h.wholeText()?.first ?: h.textBeforeCursor()
+        val now = whole?.first ?: h.textBeforeCursor()
         if (pickedPending) { pickedPending = false; afterPick = now; return }
+        val info = h.editorInfo()
+        if (!AutoConvertGate.allowed(info?.inputType ?: 0, info?.imeOptions ?: 0, info?.packageName, h.isComposing(), prefs)) return
         if (now.isNullOrBlank() || now == snapshot?.text || now == afterPick) return
-        debouncer.onTextChanged(now) { convert(manual = false) }
+        convert(manual = false)
     }
 
     // —— UI 动作 ——

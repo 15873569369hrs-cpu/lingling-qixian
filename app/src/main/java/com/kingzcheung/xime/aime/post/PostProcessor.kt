@@ -13,8 +13,10 @@ object PostProcessor {
     const val MIN_LIMIT = 24
     const val FIX_HEADROOM = 12
     private const val TRUNC_PUNCT = "。！？!?…"
-    private val LABEL = Regex("(?U)^\\s*(改写后?|输出|结果|转换后?|候选\\d*)\\s*[:：]\\s*")
-    private val NUMBERING = Regex("(?U)^\\s*(\\d+\\s*[.、)）](?!\\d)|[-*•](?=\\s))\\s*")
+    /** Unicode 空白。Android 的 ICU 正则不支持 Unicode 字符类内联标志，改用显式字符类，JVM 与 ICU 行为一致。 */
+    private const val WS = "[\\s\\p{Z}]"
+    private val LABEL = Regex("^$WS*(改写后?|输出|结果|转换后?|候选\\p{Nd}*)$WS*[:：]$WS*")
+    private val NUMBERING = Regex("^$WS*(\\p{Nd}+$WS*[.、)）](?!\\p{Nd})|[-*•](?=$WS))$WS*")
     private val QUOTES = listOf("「" to "」", "“" to "”", "\"" to "\"", "‘" to "’", "'" to "'", "『" to "』")
     private val FORBIDDEN_EQUIV = mapOf("抱歉" to listOf("抱歉", "对不起", "不好意思"))
 

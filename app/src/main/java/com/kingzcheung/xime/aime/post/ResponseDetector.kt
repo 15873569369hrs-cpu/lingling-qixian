@@ -8,7 +8,7 @@ object ResponseDetector {
     )
     private val ANYWHERE = listOf("建议你", "你可以试试", "要不要先", "别太难过", "抱抱你", "你呢", "无法回答")
     private val EMPATHY = Regex("你的(担心|情绪|疲惫|感受|心情)")
-    private val QUESTION_END = Regex("(?U)[？?]\\s*$")
+    private val QUESTION_END = Regex("[？?][\\s\\p{Z}]*$")
 
     fun isResponse(src: String, out: String): Boolean {
         val s = src.trim()
