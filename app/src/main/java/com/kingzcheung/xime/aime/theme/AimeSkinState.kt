@@ -11,13 +11,23 @@ object AimeSkinState {
     val keyStyle: State<KeyStyle?> = _keyStyle
     val combo: State<ComboSkin?> = _combo
     val accent: State<androidx.compose.ui.graphics.Color> = _accent
+    private val _art = mutableStateOf(false)
+    private val _effects = mutableStateOf(false)
+    /** 当前是立绘玻璃皮肤：普通键只画玻璃，人格装饰只留在空格/回车/功能键。 */
+    val art: State<Boolean> = _art
+    /** 立绘皮肤且光效开着：键缝光改彩虹色并强制打开，按下有光晕。 */
+    val effects: State<Boolean> = _effects
+    /** 由 AimeController 按偏好设置；sync 时生效。 */
+    @Volatile var effectsWanted: Boolean = true
 
     /** 按键盘主题 id 同步：aime_<id> 启用对应样式；aime_chaos 用 [mixIds] 派生组合皮肤。 */
     fun sync(themeId: String, mixIds: List<String>) {
         val t = AimeThemeLoader.themes[themeId.removePrefix(AIME_THEME_PREFIX)]
         if (!themeId.startsWith(AIME_THEME_PREFIX) || t == null) {
-            _keyStyle.value = null; _combo.value = null; return
+            _keyStyle.value = null; _combo.value = null; _art.value = false; _effects.value = false; return
         }
+        _art.value = t.background != null
+        _effects.value = t.background != null && effectsWanted
         _keyStyle.value = t.keyStyle
         _accent.value = t.primary
         _combo.value = if (t.id == "chaos") mixIds.mapNotNull { AimeThemeLoader.themes[it] }.takeIf { it.size >= 2 }?.let(::comboSkin) else null

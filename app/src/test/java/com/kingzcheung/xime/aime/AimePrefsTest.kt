@@ -60,4 +60,13 @@ class AimePrefsTest {
         assertEquals("gemini", q.currentPersona); assertEquals(setOf("com.bank"), q.blockedPackages)
         assertEquals(BackendMode.RULES, q.backendMode); assertEquals(mapOf("gpt" to ("p1" to "deepseek-flash")), q.personaBinding)
     }
+
+    @Test fun artSkinPrefs() {
+        val p = AimePrefs(MapStore())
+        assertFalse(p.autoReplace)
+        assertTrue(p.artEffects)
+        p.autoReplace = true; p.artEffects = false
+        assertTrue(p.autoReplace)
+        assertFalse(p.artEffects)
+    }
 }

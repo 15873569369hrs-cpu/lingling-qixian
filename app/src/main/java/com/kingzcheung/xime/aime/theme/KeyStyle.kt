@@ -5,7 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -35,6 +35,9 @@ private val GOLD = Color(0xFFD4AF37)
 /**
  * 在按键背景之上画样式装饰（矢量绘制，不用位图）。应放在 clip 之后，装饰被裁在键帽内。
  * [accent] 为当前人格主色；混合模式下 [style] 由调用方按列取 [ComboSkin.styleForColumn]。
+ *
+ * 立绘皮肤（[AimeSkinState.art]）：每个键先画一层液态玻璃（顶部高光、亮边、彩虹色散边，按尺寸缓存，不按不重画），
+ * 人格装饰只留在空格/回车/功能键上（用户：大部分透明玻璃，少部分个性化）；光效开着时按下有彩虹光晕。
  */
 @Composable
 fun Modifier.keyStyleDecoration(
@@ -46,38 +49,98 @@ fun Modifier.keyStyleDecoration(
     isEnter: Boolean = false,
 ): Modifier {
     if (style == null) return this
+    val art = AimeSkinState.art.value
+    val fx = AimeSkinState.effects.value
     val glitch by animateFloatAsState(if (pressed && style == KeyStyle.GLITCH) 1f else 0f, tween(80), label = "glitch")
+    val glow by animateFloatAsState(if (pressed && art && fx) 1f else 0f, tween(if (pressed) 60 else 320), label = "glow")
+    val signatureKey = isSpace || isEnter || isFunctionKey
+    // 立绘皮肤下普通键不画人格常驻装饰（描边、蕾丝、金边），只保留按下效果。
+    val persona = !art || signatureKey
     val scaled = if (style == KeyStyle.BADGE && pressed) graphicsLayer { scaleX = 0.96f; scaleY = 0.96f } else this
-    return scaled.drawWithContent {
-        drawContent()
+    return scaled.drawWithCache {
         val r = style.cornerRadius.toPx().coerceAtMost(size.minDimension / 2)
-        when (style) {
-            KeyStyle.PETAL -> if (pressed) daisy(center, size.minDimension * 0.22f, accent)
-            KeyStyle.OUTLINE -> drawRoundRect(accent, cornerRadius = CornerRadius(r), style = Stroke(1.5.dp.toPx()),
-                topLeft = Offset(0.75.dp.toPx(), 0.75.dp.toPx()), size = Size(size.width - 1.5.dp.toPx(), size.height - 1.5.dp.toPx()))
-            KeyStyle.CATPAW -> {
-                if (isSpace) catEars(accent)
-                if (pressed) pawPad(accent)
+        val glass = if (art) GlassBrushes(size, r, Offset(size.width / 2, size.height / 2)) else null
+        onDrawWithContent {
+            drawContent()
+            glass?.draw(this, glow)
+            when (style) {
+                KeyStyle.PETAL -> {
+                    if (pressed) daisy(center, size.minDimension * 0.22f, accent)
+                    if (art && isSpace) { daisy(Offset(size.height * 0.6f, center.y), size.height * 0.16f, accent); daisy(Offset(size.width - size.height * 0.6f, center.y), size.height * 0.16f, accent) }
+                }
+                KeyStyle.OUTLINE -> {
+                    if (persona) drawRoundRect(accent, cornerRadius = CornerRadius(r), style = Stroke(1.5.dp.toPx()),
+                        topLeft = Offset(0.75.dp.toPx(), 0.75.dp.toPx()), size = Size(size.width - 1.5.dp.toPx(), size.height - 1.5.dp.toPx()))
+                    if (art && (isSpace || isEnter)) shield(accent)
+                }
+                KeyStyle.CATPAW -> {
+                    if (isSpace) catEars(accent)
+                    if (pressed) pawPad(accent)
+                }
+                KeyStyle.LACE -> if (persona) {
+                    laceEdge(accent)
+                    if (art && isSpace) waves(accent)
+                }
+                KeyStyle.GOLDEDGE -> {
+                    if (persona) drawRoundRect(GOLD, cornerRadius = CornerRadius(r), style = Stroke(if (art) 1.2.dp.toPx() else 0.75.dp.toPx()))
+                    if (pressed) drawRect(Brush.radialGradient(listOf(GOLD.copy(alpha = 0.35f), Color.Transparent), center, size.maxDimension / 1.6f))
+                }
+                KeyStyle.BADGE -> {
+                    if (isEnter) badge(accent)
+                    if (isSpace) bun(accent)
+                }
+                KeyStyle.GLITCH -> if (glitch > 0f) {
+                    val dx = 2.dp.toPx() * glitch
+                    drawRoundRect(Color(0x99FF2D55), Offset(-dx, 0f), size, CornerRadius(r), Stroke(1.dp.toPx()))
+                    drawRoundRect(Color(0x9900E5FF), Offset(dx, 0f), size, CornerRadius(r), Stroke(1.dp.toPx()))
+                }
             }
-            KeyStyle.LACE -> laceEdge(accent)
-            KeyStyle.GOLDEDGE -> {
-                drawRoundRect(GOLD, cornerRadius = CornerRadius(r), style = Stroke(0.75.dp.toPx()))
-                if (pressed) drawRect(Brush.radialGradient(listOf(GOLD.copy(alpha = 0.35f), Color.Transparent), center, size.maxDimension / 1.6f))
+            if (isFunctionKey && style != KeyStyle.OUTLINE && style != KeyStyle.GOLDEDGE) {
+                drawRoundRect(accent.copy(alpha = if (art) 0.55f else 0.35f), cornerRadius = CornerRadius(r), style = Stroke(1.dp.toPx()))
             }
-            KeyStyle.BADGE -> {
-                if (isEnter) badge(accent)
-                if (isSpace) bun(accent)
-            }
-            KeyStyle.GLITCH -> if (glitch > 0f) {
-                val dx = 2.dp.toPx() * glitch
-                drawRoundRect(Color(0x99FF2D55), Offset(-dx, 0f), size, CornerRadius(r), Stroke(1.dp.toPx()))
-                drawRoundRect(Color(0x9900E5FF), Offset(dx, 0f), size, CornerRadius(r), Stroke(1.dp.toPx()))
-            }
-        }
-        if (isFunctionKey && style != KeyStyle.OUTLINE && style != KeyStyle.GOLDEDGE) {
-            drawRoundRect(accent.copy(alpha = 0.35f), cornerRadius = CornerRadius(r), style = Stroke(1.dp.toPx()))
         }
     }
+}
+
+/** 一个键的液态玻璃笔刷，按尺寸缓存（drawWithCache 里建，尺寸不变不重建）。 */
+private class GlassBrushes(size: Size, private val r: Float, center: Offset) {
+    private val specular = Brush.verticalGradient(0f to Color.White.copy(alpha = 0.55f), 1f to Color.Transparent, startY = 0f, endY = size.height * 0.55f)
+    private val rim = Brush.linearGradient(listOf(Color.White.copy(alpha = 0.95f), Color.White.copy(alpha = 0.18f)), Offset.Zero, Offset(size.width, size.height))
+    private val dispersion = Brush.sweepGradient(AimeFx.DISPERSION, center)
+    private val topSize = Size(size.width, size.height * 0.55f)
+
+    fun draw(scope: DrawScope, glow: Float) = with(scope) {
+        val cr = CornerRadius(r)
+        drawRoundRect(specular, size = topSize, cornerRadius = cr)
+        val w = 1.dp.toPx()
+        drawRoundRect(rim, Offset(w / 2, w / 2), Size(size.width - w, size.height - w), cr, style = Stroke(w))
+        val d = 1.3.dp.toPx(); val inset = w + d / 2
+        drawRoundRect(dispersion, Offset(inset, inset), Size(size.width - 2 * inset, size.height - 2 * inset),
+            CornerRadius((r - inset).coerceAtLeast(0f)), alpha = 0.45f + 0.55f * glow, style = Stroke(d + 1.5.dp.toPx() * glow))
+        if (glow > 0f) drawRoundRect(Color.White.copy(alpha = 0.22f * glow), cornerRadius = cr)
+    }
+}
+
+private fun DrawScope.shield(accent: Color) {
+    val h = size.height * 0.46f; val w = h * 0.82f
+    val x = if (size.width > size.height * 2.5f) size.width - w * 1.6f else size.width - w * 1.25f
+    val y = (size.height - h) / 2
+    val p = Path().apply {
+        moveTo(x + w / 2, y); lineTo(x + w, y + h * 0.18f); lineTo(x + w, y + h * 0.5f)
+        quadraticTo(x + w, y + h * 0.85f, x + w / 2, y + h); quadraticTo(x, y + h * 0.85f, x, y + h * 0.5f)
+        lineTo(x, y + h * 0.18f); close()
+    }
+    drawPath(p, accent.copy(alpha = 0.28f))
+    drawPath(p, accent.copy(alpha = 0.9f), style = Stroke(1.2.dp.toPx()))
+}
+
+private fun DrawScope.waves(accent: Color) {
+    val amp = size.height * 0.06f; val y0 = size.height * 0.78f; val step = size.height * 0.5f
+    val p = Path().apply {
+        moveTo(0f, y0); var x = 0f
+        while (x < size.width) { quadraticTo(x + step / 4, y0 - amp, x + step / 2, y0); quadraticTo(x + step * 3 / 4, y0 + amp, x + step, y0); x += step }
+    }
+    drawPath(p, accent.copy(alpha = 0.6f), style = Stroke(1.2.dp.toPx()))
 }
 
 private fun DrawScope.daisy(c: Offset, radius: Float, accent: Color) {

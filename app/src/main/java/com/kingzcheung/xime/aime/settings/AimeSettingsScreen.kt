@@ -136,6 +136,22 @@ private fun MainPage(onBack: () -> Unit, onOpenKeyboardSettings: () -> Unit, go:
                     }
                 }
                 item {
+                    AimeCard("外观") {
+                        val mode = com.kingzcheung.xime.settings.SettingsPreferences.getDarkMode(ctx)
+                        Text("键盘和应用的明暗（和 CyIME「主题与外观」是同一个设置）", style = MaterialTheme.typography.bodySmall)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(0 to "浅色", 1 to "深色", 2 to "跟随系统").forEach { (m, label) ->
+                                FilterChip(mode == m, { com.kingzcheung.xime.settings.SettingsPreferences.setDarkMode(ctx, m); bump() }, { Text(label) })
+                            }
+                        }
+                        AimeSwitchRow("立绘光效", "按键时彩虹色光沿键缝流动、按下有光晕；关掉只剩静态玻璃", prefs.artEffects) {
+                            AimeController.setArtEffects(it); bump()
+                        }
+                        Text("立绘皮肤以人格的成人形态立绘为键盘和应用背景。套用时会关掉 CyIME 的「玻璃」效果（它会让立绘变淡），想要可以在「主题与外观」里再打开。",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                item {
                     AimeCard("自动转换") {
                         AimeSwitchRow("停顿后自动转换", "文字会发送到所选服务商；密码框和无痕输入不触发", prefs.autoConvert) {
                             prefs.autoConvert = it; if (it) prefs.autoConsentShown = true; bump()
@@ -147,6 +163,9 @@ private fun MainPage(onBack: () -> Unit, onOpenKeyboardSettings: () -> Unit, go:
                             (1..3).forEach { n -> FilterChip(prefs.candidateCount == n, { prefs.candidateCount = n; bump() }, { Text("$n") }) }
                         }
                         AimeRow("不自动转换的 App", "已屏蔽 ${prefs.blockedPackages.size} 个", onClick = { go(Page.Blocked) })
+                        AimeSwitchRow("转换后自动替换原文", "转换完成直接替换输入框里的原文；转换条上可撤销、可点别的候选换掉", prefs.autoReplace) {
+                            prefs.autoReplace = it; bump()
+                        }
                     }
                 }
                 item {

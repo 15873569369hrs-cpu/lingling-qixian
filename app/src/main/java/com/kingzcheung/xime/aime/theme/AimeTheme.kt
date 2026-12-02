@@ -16,7 +16,18 @@ data class AimePalette(
 data class AimeTheme(
     val id: String, val name: String, val keyStyle: KeyStyle, val primary: Color,
     val light: AimePalette, val dark: AimePalette,
+    /** 键盘立绘背景（CyIME 主题图片路径，见 KeyboardTheme.resolveThemeImagePath）；null = 纯色旧皮肤。 */
+    val background: String? = null,
+    /** 应用内页面背景（同上，竖图）。 */
+    val appBackground: String? = null,
 )
+
+/** 混合模式按成员顺序拼的竖条立绘背景，运行时生成在 files/aime/combo/ 下。 */
+fun comboBackgroundPath(ids: List<String>): String = "/aime/combo/" + ids.joinToString("-") + ".webp"
+
+/** 立绘皮肤的遮罩：浅色用白色提亮（用户偏好明亮），深色压暗保证按键文字可读。 */
+internal const val ART_WASH_LIGHT = 0.32f
+internal const val ART_WASH_DARK = 0.52f
 
 fun parseHexColor(s: String): Color {
     val h = s.removePrefix("#")
@@ -60,7 +71,27 @@ fun parseAimeTheme(json: String): AimeTheme {
 
 const val AIME_THEME_PREFIX = "aime_"
 
-fun AimeTheme.toColorScheme(): KeyboardColorScheme = KeyboardColorScheme(
+fun AimeTheme.toColorScheme(): KeyboardColorScheme = if (background != null) artScheme(background) else solidScheme()
+
+/**
+ * 立绘玻璃皮肤：背景是人格立绘，按键是半透明玻璃（大部分键只剩玻璃，个性化只留在空格/回车/功能键），
+ * 液态玻璃折射和色散交给 CyIME 的液态玻璃（AimeSkinPreset 一起打开）。
+ */
+private fun AimeTheme.artScheme(src: String): KeyboardColorScheme = solidScheme().copy(
+    keyboardBackground = com.kingzcheung.xime.settings.BackgroundConfig(
+        type = "image", src = src, fit = "cover",
+        overlayAlpha = ART_WASH_LIGHT, overlayColor = 0xFFFFFF,
+        overlayAlphaDark = ART_WASH_DARK, overlayColorDark = 0x000000,
+    ),
+    keyBgLight = Color.White.copy(alpha = 0.30f),
+    keyBgDark = Color.White.copy(alpha = 0.12f),
+    specialKeyLight = lerp(Color.White, primary, 0.35f).copy(alpha = 0.45f),
+    specialKeyDark = primary.copy(alpha = 0.35f),
+    candidateBarBgLight = Color.White.copy(alpha = 0.35f),
+    candidateBarBgDark = Color.Black.copy(alpha = 0.30f),
+)
+
+private fun AimeTheme.solidScheme(): KeyboardColorScheme = KeyboardColorScheme(
     id = AIME_THEME_PREFIX + id,
     name = "AI 娘 · $name",
     specialKeyLight = light.specialKey, specialKeyDark = dark.specialKey,

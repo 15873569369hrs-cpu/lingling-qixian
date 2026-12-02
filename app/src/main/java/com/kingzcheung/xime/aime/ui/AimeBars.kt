@@ -1,9 +1,5 @@
 package com.kingzcheung.xime.aime.ui
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -40,6 +36,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -64,6 +61,16 @@ private data class BarColors(val bg: Color, val chip: Color, val text: Color, va
 
 @Composable
 private fun barColors(): BarColors {
+    val pal = com.kingzcheung.xime.ui.theme.LocalKeyboardPalette.current
+    if (pal != null) {
+        val dark = pal.text.luminance() > 0.5f
+        val art = com.kingzcheung.xime.aime.theme.AimeSkinState.art.value
+        val glass = if (dark) Color.White.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.55f)
+        return BarColors(
+            bg = if (art) (if (dark) Color.Black.copy(alpha = 0.25f) else Color.White.copy(alpha = 0.30f)) else pal.surface,
+            chip = if (art) glass else pal.key, text = pal.text, accent = pal.accent, onAccent = Color.White,
+        )
+    }
     val dark = isSystemInDarkTheme()
     val t = AimeThemeLoader.themes[AimeController.persona.value]
     val p: AimePalette? = t?.let { if (dark) it.dark else it.light }
@@ -79,17 +86,22 @@ private fun rememberFeedback(): () -> Unit {
     return remember { { if (SettingsPreferences.isVibrationEnabled(ctx)) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) } }
 }
 
-/** 候选栏上方的两条：转换结果条（有结果时）+ 人格条。工具栏「AI娘」按钮切换显隐。 */
+/** 七嘴八舌条的固定高度：人格条、转换结果、混合组合、同意说明都在这一行里互相替换，键盘高度永远不变。 */
+val AIME_BAR_HEIGHT = 48.dp
+
+/** 候选栏上方的一行：平时是人格条，有转换结果时换成结果条（不再另加一行挤压键盘）。工具栏「AI娘」按钮切换显隐。 */
 @Composable
 fun AimeBars() {
     if (!AimeController.barVisible.value) return
     val c = barColors()
-    Column(Modifier.fillMaxWidth().background(c.bg)) {
-        TransformBar(c)
+    val state by AimeController.engine.state.collectAsState()
+    val resultShown = state !is TransformState.Idle || AimeController.notice.value != null || AimeController.undo.value != null
+    Box(Modifier.fillMaxWidth().height(AIME_BAR_HEIGHT).background(c.bg)) {
         when (AimeController.panel.value) {
             Panel.MIX -> MixComboSheet(c)
             Panel.CONSENT -> ConsentPanel(c)
-            Panel.NONE -> PersonaBar(c)
+            Panel.PICK -> PersonaBar(c)
+            Panel.NONE -> if (resultShown) TransformBar(c, state) else PersonaBar(c)
         }
     }
 }
@@ -99,7 +111,7 @@ fun AimeBars() {
 private fun PersonaBar(c: BarColors) {
     val feedback = rememberFeedback()
     val current = AimeController.persona.value
-    Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().height(AIME_BAR_HEIGHT).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically) {
             for (id in AimeController.personaIds.value) {
@@ -149,29 +161,33 @@ private fun Pill(label: String, on: Boolean, c: BarColors, onClick: () -> Unit) 
     }
 }
 
-/** §6.3 五种状态：隐藏 / 思考中 / 结果 / 结果已过时 / 失败。 */
+/** §6.3 状态：思考中 / 结果 / 结果已过时 / 失败 / 已自动替换。和人格条同一行、同样高。 */
 @Composable
-private fun TransformBar(c: BarColors) {
-    val state by AimeController.engine.state.collectAsState()
+private fun TransformBar(c: BarColors, state: TransformState) {
     val notice = AimeController.notice.value
     val pid = AimeController.persona.value
-    val visible = state !is TransformState.Idle || notice != null
-    AnimatedVisibility(visible, enter = fadeIn(tween(200)), exit = fadeOut(tween(150))) {
-        val feedback = rememberFeedback()
-        Row(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    val undo = AimeController.undo.value
+    val feedback = rememberFeedback()
+    Row(Modifier.fillMaxWidth().height(AIME_BAR_HEIGHT).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             val mood = when (state) { is TransformState.Loading -> "thinking"; is TransformState.Failed -> "error"; else -> "idle" }
-            AimeImages.rememberImage(AimeImages.chibi(pid, mood))?.let { Image(it, null, Modifier.size(44.dp)) }
+            // 点小立绘：临时换成人格条换人格（结果保留，选完自动用新人格重转）。
+            Box(Modifier.size(42.dp).clip(RoundedCornerShape(10.dp)).clickable { feedback(); AimeController.panel.value = Panel.PICK }) {
+                AimeImages.rememberImage(AimeImages.chibi(pid, mood))?.let { Image(it, NAMES[pid], Modifier.size(42.dp)) }
+            }
             Spacer(Modifier.width(4.dp))
             Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 when (val s = state) {
                     is TransformState.Loading -> Text("${NAMES[pid] ?: pid}正在换腔调…", color = c.text, fontSize = 14.sp)
                     is TransformState.Done -> {
-                        if (AimeController.stale.value) Tag("旧", c)
+                        if (undo != null) { Tag("已替换", c); Pill("撤销", false, c) { feedback(); AimeController.undoReplace() } }
+                        else if (AimeController.stale.value) Tag("旧", c)
                         s.result.candidates.forEach { cand ->
-                            Box(Modifier.clip(RoundedCornerShape(10.dp)).background(c.chip).border(1.dp, c.accent.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
+                            val current = undo?.written == cand
+                            Box(Modifier.clip(RoundedCornerShape(10.dp)).background(if (current) c.accent.copy(alpha = 0.25f) else c.chip)
+                                .border(1.dp, c.accent.copy(alpha = if (current) 1f else 0.5f), RoundedCornerShape(10.dp))
                                 .clickable { feedback(); AimeController.pick(cand) }.padding(horizontal = 10.dp, vertical = 6.dp)) {
-                                Text(cand, color = c.text, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(cand, color = c.text, fontSize = 14.sp, maxLines = 1)
                             }
                         }
                     }
@@ -180,9 +196,8 @@ private fun TransformBar(c: BarColors) {
                 }
                 notice?.let { Text(it, color = c.accent, fontSize = 13.sp) }
             }
-            IconText("↻", c) { feedback(); AimeController.convert(manual = true) }
+            IconText("↻", c) { feedback(); if (undo != null) AimeController.undoReplace(); AimeController.convert(manual = true) }
             IconText("✕", c) { feedback(); AimeController.dismiss() }
-        }
     }
 }
 
@@ -210,59 +225,49 @@ private fun IconText(label: String, c: BarColors, onClick: () -> Unit) {
     }
 }
 
-/** 混合组合：6 头像多选，≥2 才能确认；顶部 3 个常用组合；底部实时组合皮肤预览。 */
+/** 混合组合（一行）：常用组合、6 头像多选（≥2 才能确定）、存为常用；底边一道实时组合皮肤渐变。 */
 @Composable
 private fun MixComboSheet(c: BarColors) {
     val feedback = rememberFeedback()
     val picked = remember { mutableStateListOf<String>().apply { addAll(AimeController.mixIds.value) } }
     val members = AimeController.ORDER.dropLast(1)
-    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Text("常用", color = c.text, fontSize = 12.sp)
-            AimeController.prefs.savedCombos.forEach { combo ->
-                Pill(combo.name, false, c) { feedback(); picked.clear(); picked.addAll(combo.ids) }
-            }
-        }
-        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-            members.forEach { id ->
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable {
-                    feedback(); if (id in picked) picked.remove(id) else picked.add(id)
-                }) {
-                    Avatar(id, 40, id in picked, c)
-                    Text(NAMES[id].orEmpty(), color = c.text, fontSize = 11.sp)
+    val themes = picked.mapNotNull { AimeThemeLoader.themes[it] }
+    Box(Modifier.fillMaxWidth().height(AIME_BAR_HEIGHT)) {
+        Row(Modifier.fillMaxWidth().height(AIME_BAR_HEIGHT).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                members.forEach { id ->
+                    Box(Modifier.size(38.dp).clickable { feedback(); if (id in picked) picked.remove(id) else picked.add(id) },
+                        contentAlignment = Alignment.Center) { Avatar(id, 34, id in picked, c) }
+                }
+                AimeController.prefs.savedCombos.forEach { combo ->
+                    Pill(combo.name, false, c) { feedback(); picked.clear(); picked.addAll(combo.ids) }
                 }
             }
-        }
-        val themes = picked.mapNotNull { AimeThemeLoader.themes[it] }
-        if (themes.size >= 2) {
-            val skin = comboSkin(themes)
-            Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(Brush.horizontalGradient(skin.gradient)))
-        } else Text("至少选 2 位", color = c.accent, fontSize = 12.sp)
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-            Pill("取消", false, c) { AimeController.panel.value = Panel.NONE }
-            Spacer(Modifier.width(6.dp))
             if (picked.size >= 2) {
-                Pill("存为常用", false, c) {
+                IconText("☆", c) {
                     feedback()
                     AimeController.prefs.saveCombo(SavedCombo(picked.joinToString("") { NAMES[it].orEmpty().take(2) }, picked.toList()))
                 }
-                Spacer(Modifier.width(6.dp))
-                Pill("确定", true, c) { feedback(); AimeController.setMix(picked.toList()) }
             }
+            IconText("✕", c) { AimeController.panel.value = Panel.NONE }
+            if (picked.size >= 2) Pill("确定", true, c) { feedback(); AimeController.setMix(picked.toList()) }
+            else Text("选≥2位", color = c.accent, fontSize = 12.sp)
+        }
+        if (themes.size >= 2) {
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp).background(Brush.horizontalGradient(comboSkin(themes).gradient)))
         }
     }
 }
 
 @Composable
 private fun ConsentPanel(c: BarColors) {
-    Column(Modifier.fillMaxWidth().padding(10.dp)) {
-        Text("开启自动转换后，每次停顿时会把当前输入框里的文字发送到你选择的服务商。密码框、无痕输入和屏蔽的 App 不会触发。",
-            color = c.text, fontSize = 13.sp)
-        Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.End) {
-            Pill("取消", false, c) { AimeController.panel.value = Panel.NONE }
-            Spacer(Modifier.width(6.dp))
-            Pill("同意并开启", true, c) { AimeController.confirmConsent() }
-        }
+    Row(Modifier.fillMaxWidth().height(AIME_BAR_HEIGHT).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("自动转换会在停顿时把输入框文字发给服务商；密码框、无痕输入和屏蔽的 App 不触发。",
+            Modifier.weight(1f), color = c.text, fontSize = 12.sp, lineHeight = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.width(6.dp))
+        Pill("取消", false, c) { AimeController.panel.value = Panel.NONE }
+        Spacer(Modifier.width(6.dp))
+        Pill("同意", true, c) { AimeController.confirmConsent() }
     }
 }

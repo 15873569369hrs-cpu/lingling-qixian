@@ -17,6 +17,17 @@ object FieldSnapshot {
     }
 }
 
+/** 自动替换后的撤销：只有写进去的那段还原样在原位时才撤销，避免覆盖用户后来打的字。 */
+data class UndoReplace(val original: String, val start: Int, val written: String) {
+    val writtenRange: IntRange get() = start until start + written.length
+
+    fun canUndo(current: Pair<String, IntRange>?): Boolean {
+        val (text, range) = current ?: return false
+        val local = start - range.first
+        return local >= 0 && text.startsWith(written, local)
+    }
+}
+
 /** 回填前确认输入框内容没被改过：被改了就不覆盖，提示「内容已变化」。 */
 object ReplaceGuard {
     fun canReplace(snapshot: Snapshot, current: Pair<String, IntRange>?): Boolean {

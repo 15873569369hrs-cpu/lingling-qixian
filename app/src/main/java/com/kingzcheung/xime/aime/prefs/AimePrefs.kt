@@ -72,6 +72,21 @@ class AimePrefs(private val store: KeyValueStore) {
         get() = bool("aime_bar_visible", true)
         set(v) = store.putString("aime_bar_visible", v.toString())
 
+    /** 转换完成后直接用第一个候选替换原文（可在转换条上撤销）。 */
+    var autoReplace: Boolean
+        get() = bool("aime_auto_replace", false)
+        set(v) = store.putString("aime_auto_replace", v.toString())
+
+    /** 立绘皮肤的光效（按键彩虹键缝光、按下光晕）；关掉只剩静态玻璃。 */
+    var artEffects: Boolean
+        get() = bool("aime_art_effects", true)
+        set(v) = store.putString("aime_art_effects", v.toString())
+
+    /** 升级后第一次启动：已在用 AI 娘皮肤的人也套用一次立绘皮肤预设。 */
+    var artPresetApplied: Boolean
+        get() = bool("aime_art_preset_v1", false)
+        set(v) = store.putString("aime_art_preset_v1", v.toString())
+
     var backendMode: BackendMode
         get() = str("aime_backend")?.let { runCatching { BackendMode.valueOf(it) }.getOrNull() } ?: BackendMode.REMOTE
         set(v) = store.putString("aime_backend", v.name)

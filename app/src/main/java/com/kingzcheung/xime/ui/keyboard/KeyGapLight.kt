@@ -1047,8 +1047,11 @@ internal class KeyGapLightField {
  */
 @Composable
 internal fun rememberKeyGapLight(allowed: Boolean = true): KeyGapLightField? {
-    val config = LocalKeyboardInputPreferences.current.gapLight
-    if (!config.enabled || !allowed) return null
+    val userConfig = LocalKeyboardInputPreferences.current.gapLight
+    // 七嘴八舌立绘皮肤开着光效时强制打开（不改用户在 CyIME 里的开关）。
+    val aimeFx = com.kingzcheung.xime.aime.theme.AimeSkinState.effects.value
+    if ((!userConfig.enabled && !aimeFx) || !allowed) return null
+    val config = if (userConfig.enabled) userConfig else userConfig.copy(enabled = true)
     val field = remember { KeyGapLightField() }
     SideEffect { field.config = config }
     return field
@@ -1063,6 +1066,8 @@ internal fun KeyGapLightLayer(field: KeyGapLightField?, modifier: Modifier = Mod
     if (field == null) return
     val palette = LocalKeyboardPalette.current
     val color = palette?.accent ?: MaterialTheme.colorScheme.primary
+    // 七嘴八舌立绘皮肤：光按时间在彩虹色里轮转（只在这层取色，键盘不重组）。
+    val rainbow = com.kingzcheung.xime.aime.theme.AimeSkinState.effects.value
     val radius = with(LocalDensity.current) { LocalKeyCornerRadius.current.toPx() }
     val translucent = LocalKeyboardInputPreferences.current.frostedGlass.enabled ||
         (palette != null && (palette.key.alpha < 1f || palette.function.alpha < 1f))
@@ -1092,7 +1097,7 @@ internal fun KeyGapLightLayer(field: KeyGapLightField?, modifier: Modifier = Mod
     Spacer(modifier
         .onGloballyPositioned { field.attach(it) }
         .graphicsLayer { clip = true }
-        .drawBehind { field.draw(this, color) })
+        .drawBehind { field.draw(this, if (rainbow) com.kingzcheung.xime.aime.theme.AimeFx.rainbow(System.nanoTime()) else color) })
 }
 
 /**

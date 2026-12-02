@@ -6,6 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import com.kingzcheung.xime.aime.service.UndoReplace
 import org.junit.Test
 
 /** Review Focus 4 与 1：超长文本截断、结果回填前内容被改动。 */
@@ -49,5 +50,14 @@ class FieldSnapshotTest {
         val s = FieldSnapshot.take(long to (0 until 600)) { null }!!
         assertTrue(ReplaceGuard.canReplace(s, long to (0 until 600)))
         assertFalse(ReplaceGuard.canReplace(s, "哦" + long.drop(1) to (0 until 600)))
+    }
+
+    @Test fun undoOnlyWhenWrittenTextStillThere() {
+        val written = "需要指出的是，我不去了"
+        val u = UndoReplace(original = "我不去了", start = 2, written = written)
+        assertEquals(2 until 2 + written.length, u.writtenRange)
+        assertTrue(u.canUndo(("前缀" + written + "后") to (0 until 2 + written.length + 1)))
+        assertFalse(u.canUndo(("前缀被改过了后") to (0 until 7)))
+        assertFalse(u.canUndo(null))
     }
 }

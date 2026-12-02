@@ -255,6 +255,7 @@ class MainActivity : ComponentActivity() {
                 val scrimHeight = if (navBarHeight > 0.dp) navBarHeight else 32.dp
 
                 Box(modifier = Modifier.fillMaxSize()) {
+                    com.kingzcheung.xime.aime.ui.AimeAppBackground(keyboardTheme)
                     com.kingzcheung.xime.ui.settings.SettingsWidthLimit {
                     if (showWizard) {
                         Box(modifier = Modifier.fillMaxSize()) {
