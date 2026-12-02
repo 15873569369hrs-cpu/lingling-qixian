@@ -1230,8 +1230,28 @@ class XimeInputMethodService : InputMethodService(), LifecycleOwner, SavedStateR
         }
     }
 
+    /** 七嘴八舌读写输入框的入口。 */
+    private val aimeHost = object : com.kingzcheung.xime.aime.service.AimeHost {
+        override fun wholeText(): Pair<String, IntRange>? {
+            val ic = currentInputConnection ?: return null
+            val et = runCatching { ic.getExtractedText(android.view.inputmethod.ExtractedTextRequest(), 0) }.getOrNull() ?: return null
+            val t = et.text?.toString() ?: return null
+            val start = et.startOffset.coerceAtLeast(0)
+            return t to (start until start + t.length)
+        }
+        override fun textBeforeCursor(): String? = runCatching { currentInputConnection?.getTextBeforeCursor(2000, 0)?.toString() }.getOrNull()
+        override fun replace(range: IntRange, text: String): Boolean {
+            val ic = currentInputConnection ?: return false
+            ic.beginBatchEdit()
+            return try { ic.setSelection(range.first, range.last + 1) && ic.commitText(text, 1) } finally { ic.endBatchEdit() }
+        }
+        override fun isComposing(): Boolean = candidateState.value.let { it.isComposing || it.inputText.isNotEmpty() || it.preeditText.isNotEmpty() }
+        override fun editorInfo(): EditorInfo? = currentInputEditorInfo
+    }
+
     override fun onCreate() {
         super.onCreate()
+        com.kingzcheung.xime.aime.service.AimeController.attach(this, aimeHost)
         ImeServiceLiveness.alive = true
         if (BuildConfig.DEV_TOOLS) EnterProbe.service = java.lang.ref.WeakReference(this)
         com.kingzcheung.xime.stats.TypingStats.init(this)
@@ -4254,6 +4274,7 @@ class XimeInputMethodService : InputMethodService(), LifecycleOwner, SavedStateR
     
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        com.kingzcheung.xime.aime.service.AimeController.onStartInput(info)
         // 收起后很快又弹出（游戏里一句一句发）：手写模型不卸载；已经卸载了而手写板开着，就趁弹出先在后台加载，
         // 不等第一个字写完才加载。没开手写不加载。
         mainHandler.removeCallbacks(releaseHandwritingWhileHidden)
@@ -4385,6 +4406,7 @@ class XimeInputMethodService : InputMethodService(), LifecycleOwner, SavedStateR
     override fun onUpdateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int,
         candidatesStart: Int, candidatesEnd: Int) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        com.kingzcheung.xime.aime.service.AimeController.onFieldChanged()
         // 先对上回执，下面再问光标前文字时才知道记住的那份还算不算数。
         (currentInputConnection as? TrackedInputConnection)?.memory
             ?.selectionReported(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
@@ -5502,6 +5524,7 @@ class XimeInputMethodService : InputMethodService(), LifecycleOwner, SavedStateR
     }
 
     override fun onDestroy() {
+        com.kingzcheung.xime.aime.service.AimeController.detach(aimeHost)
         ImeServiceLiveness.alive = false
         if (EnterProbe.service?.get() === this) EnterProbe.service = null
         if (com.kingzcheung.xime.ui.keyboard.ImeHighRefresh.apply === highRefreshVote) {

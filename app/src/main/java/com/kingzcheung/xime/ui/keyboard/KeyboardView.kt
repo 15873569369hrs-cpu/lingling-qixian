@@ -1080,6 +1080,7 @@ fun KeyboardView(
                         callbacks.onHandwritingToggle?.invoke()
                     })
                     ToolbarButton.EDIT -> ({ viewModel.toggleOverlay(OverlayRoute.Edit) })
+                    ToolbarButton.AIME -> ({ com.kingzcheung.xime.aime.service.AimeController.toggleBar() })
                     ToolbarButton.SETTINGS -> ({ callbacks.onSettings?.invoke(); viewModel.closeOverlay() })
                     // 字幕是独立全屏页面，键盘随之收起，麦克风交给字幕页。没装「字幕」插件就不出现（排列页也不列）。
                     ToolbarButton.CAPTION -> if (com.kingzcheung.xime.ui.caption.CaptionPlugin.isActive(quickContext))
@@ -1156,6 +1157,7 @@ fun KeyboardView(
                 item.action == "open_panel" && toolPanelOpenFor(state.toolPanelVisible, state.toolPanelPluginId, item.pluginId)
                 else item is ToolbarButtonItem.Builtin && when (item.button) {
                 ToolbarButton.EDIT -> (page as? KeyboardPage.Overlay)?.route == OverlayRoute.Edit
+                ToolbarButton.AIME -> com.kingzcheung.xime.aime.service.AimeController.barVisible.value
                 ToolbarButton.EMOJI -> (page as? KeyboardPage.Overlay)?.route == OverlayRoute.Emoji
                 ToolbarButton.CLIPBOARD -> (page as? KeyboardPage.Overlay)?.route is OverlayRoute.Clipboard
                 ToolbarButton.OCR -> (page as? KeyboardPage.Overlay)?.route == OverlayRoute.Ocr
@@ -1826,6 +1828,8 @@ fun KeyboardView(
             }
             }
             }
+            // 七嘴八舌：转换条 + 人格条，放在候选栏上方。
+            com.kingzcheung.xime.aime.ui.AimeBars()
             // 量候选栏的顶边：不占地方的标记，位置就是上面各栏加起来的高度。
             Spacer(Modifier.onPlaced { aboveCandidateBarPx.intValue = it.positionInParent().y.roundToInt() })
             // Opening a tool must not insert a row and shrink the underlying handwriting canvas.

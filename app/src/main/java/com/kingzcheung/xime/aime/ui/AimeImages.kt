@@ -1,0 +1,30 @@
+package com.kingzcheung.xime.aime.ui
+
+import android.content.Context
+import android.graphics.BitmapFactory
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
+
+/** 头像与 Q 版立绘：在 IO 线程解码并缓存，不在主线程读 assets。 */
+object AimeImages {
+    private val cache = ConcurrentHashMap<String, ImageBitmap>()
+
+    fun load(context: Context, path: String): ImageBitmap? = cache[path] ?: runCatching {
+        context.assets.open(path).use { BitmapFactory.decodeStream(it) }?.asImageBitmap()
+    }.getOrNull()?.also { cache[path] = it }
+
+    @Composable
+    fun rememberImage(path: String): ImageBitmap? {
+        val ctx = LocalContext.current.applicationContext
+        return produceState(cache[path], path) { value = withContext(Dispatchers.IO) { load(ctx, path) } }.value
+    }
+
+    fun avatar(id: String) = "aime/themes/$id/avatar.webp"
+    fun chibi(id: String, mood: String) = "aime/themes/$id/chibi_$mood.webp"
+}

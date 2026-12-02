@@ -1,0 +1,201 @@
+package com.kingzcheung.xime.aime.service
+
+import android.content.Context
+import android.util.Log
+import android.view.inputmethod.EditorInfo
+import androidx.compose.runtime.mutableStateOf
+import com.kingzcheung.xime.aime.backend.BackendMode
+import com.kingzcheung.xime.aime.backend.ProviderConfig
+import com.kingzcheung.xime.aime.backend.RemoteBackend
+import com.kingzcheung.xime.aime.engine.Debouncer
+import com.kingzcheung.xime.aime.engine.TransformEngine
+import com.kingzcheung.xime.aime.engine.TransformRequest
+import com.kingzcheung.xime.aime.engine.TransformState
+import com.kingzcheung.xime.aime.engine.Transformer
+import com.kingzcheung.xime.aime.persona.PersonaRepository
+import com.kingzcheung.xime.aime.persona.PersonaSource
+import com.kingzcheung.xime.aime.prefs.AimePrefs
+import com.kingzcheung.xime.aime.prefs.SharedPrefsStore
+import com.kingzcheung.xime.aime.provider.ProviderStore
+import com.kingzcheung.xime.aime.theme.AIME_THEME_PREFIX
+import com.kingzcheung.xime.aime.theme.AimeSkinState
+import com.kingzcheung.xime.aime.theme.AimeThemeLoader
+import com.kingzcheung.xime.plugin.SecureValueCipher
+import com.kingzcheung.xime.settings.SettingsPreferences
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+
+/** 输入法服务提供给七嘴八舌的最小能力。所有方法在主线程调用。 */
+interface AimeHost {
+    /** 整框文字及其范围；拿不到返回 null。 */
+    fun wholeText(): Pair<String, IntRange>?
+    fun textBeforeCursor(): String?
+    fun replace(range: IntRange, text: String): Boolean
+    fun isComposing(): Boolean
+    fun editorInfo(): EditorInfo?
+}
+
+/** 把引擎、偏好、皮肤和输入法服务串起来。UI 读这里的 Compose 状态。 */
+object AimeController {
+    const val TAG = "Aime"
+    val ORDER = listOf("claude", "gpt", "gemini", "deepseek", "grok", "doubao", "chaos")
+
+    private lateinit var app: Context
+    private var host: AimeHost? = null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    lateinit var prefs: AimePrefs; private set
+    lateinit var providers: ProviderStore; private set
+    val backend = RemoteBackend()
+    @Volatile private var repo: PersonaRepository? = null
+
+    // —— UI 状态 ——
+    val barVisible = mutableStateOf(true)
+    val persona = mutableStateOf("deepseek")
+    val mixIds = mutableStateOf(listOf<String>())
+    val autoConvert = mutableStateOf(false)
+    val stale = mutableStateOf(false)
+    val notice = mutableStateOf<String?>(null)
+    val panel = mutableStateOf(Panel.NONE)
+    enum class Panel { NONE, MIX, CONSENT }
+
+    private var snapshot: Snapshot? = null
+    /** 刚回填过候选：回填引起的那次文字变化不能再触发自动转换。 */
+    private var pickedPending = false
+    private var afterPick: String? = null
+
+    val engine = TransformEngine(scope) { req ->
+        val r = repo ?: withContext(Dispatchers.IO) { loadRepo() }
+        val t = Transformer(r, backend, providerFor = { providerFor(req.personaId) }, mode = { prefs.backendMode },
+            timeoutMs = { if (req.manual) 8000L else 5000L })
+        withContext(Dispatchers.IO) { t.run(req) }
+    }
+    private val debouncer = Debouncer(scope) { prefs.debounceMs }
+
+    fun attach(context: Context, host: AimeHost) {
+        this.host = host
+        if (::app.isInitialized) return
+        app = context.applicationContext
+        prefs = AimePrefs.of(app)
+        providers = ProviderStore(SharedPrefsStore(app.getSharedPreferences("aime_providers", Context.MODE_PRIVATE)), SecureValueCipher)
+        persona.value = prefs.currentPersona
+        mixIds.value = prefs.mixIds
+        autoConvert.value = prefs.autoConvert
+        barVisible.value = prefs.barVisible
+        scope.launch(Dispatchers.IO) { loadRepo() }
+    }
+
+    fun detach(host: AimeHost) { if (this.host === host) this.host = null }
+
+    private fun loadRepo(): PersonaRepository {
+        repo?.let { return it }
+        val assets = PersonaSource("assets") {
+            val am = app.assets
+            am.list("aime/personas").orEmpty().mapNotNull { id ->
+                runCatching { "$id/persona.json" to am.open("aime/personas/$id/persona.json").bufferedReader().use { it.readText() } }.getOrNull()
+            }.toMap()
+        }
+        val user = PersonaSource("user") {
+            File(app.filesDir, "aime/personas").listFiles().orEmpty().filter { File(it, "persona.json").isFile }
+                .associate { "${it.name}/persona.json" to File(it, "persona.json").readText() }
+        }
+        return PersonaRepository(listOf(assets, user)).also { repo = it }
+    }
+
+    /** 导入人格包后调用。 */
+    fun reloadPersonas() { repo = null; scope.launch(Dispatchers.IO) { loadRepo() } }
+
+    private fun providerFor(personaId: String): ProviderConfig? {
+        val bind = prefs.personaBinding[personaId]
+        val base = bind?.let { providers.get(it.first) } ?: providers.default ?: return null
+        return if (bind != null && bind.second.isNotBlank()) base.copy(model = bind.second) else base
+    }
+
+    // —— 服务回调 ——
+    fun onStartInput(info: EditorInfo?) {
+        if (!::app.isInitialized) return
+        engine.clear(); snapshot = null; stale.value = false; notice.value = null; afterPick = null; pickedPending = false
+        if (prefs.autoConvert && prefs.backendMode != BackendMode.RULES) providerFor(persona.value)?.let(backend::prewarm)
+    }
+
+    fun onFieldChanged() {
+        if (!::app.isInitialized || !barVisible.value) return
+        val h = host ?: return
+        val shown = engine.state.value
+        if (shown is TransformState.Done || shown is TransformState.Failed) {
+            val s = snapshot
+            if (s != null && !ReplaceGuard.canReplace(s, h.wholeText())) stale.value = true
+        }
+        val info = h.editorInfo()
+        if (!AutoConvertGate.allowed(info?.inputType ?: 0, info?.imeOptions ?: 0, info?.packageName, h.isComposing(), prefs)) {
+            debouncer.cancel(); return
+        }
+        val now = h.wholeText()?.first ?: h.textBeforeCursor()
+        if (pickedPending) { pickedPending = false; afterPick = now; return }
+        if (now.isNullOrBlank() || now == snapshot?.text || now == afterPick) return
+        debouncer.onTextChanged(now) { convert(manual = false) }
+    }
+
+    // —— UI 动作 ——
+    fun convert(manual: Boolean = true) {
+        val h = host ?: return
+        notice.value = null
+        val info = h.editorInfo()
+        if (manual && info != null && AutoConvertGate.isSensitive(info.inputType, info.imeOptions)) {
+            notice.value = "这个输入框不支持转换"; return
+        }
+        val s = FieldSnapshot.take(h.wholeText()) { h.textBeforeCursor() } ?: run { if (manual) notice.value = "先打几个字再转换"; return }
+        snapshot = s; stale.value = false
+        val pid = persona.value
+        engine.submit(TransformRequest(pid, if (pid == "chaos") mixIds.value else null, s.text, prefs.candidateCount, manual))
+    }
+
+    fun pick(candidate: String) {
+        val h = host ?: return
+        val s = snapshot ?: return
+        if (!ReplaceGuard.canReplace(s, h.wholeText())) { notice.value = "内容已变化，点 ↻ 重新转换"; stale.value = true; return }
+        if (h.replace(s.range, candidate)) { engine.clear(); snapshot = null; pickedPending = true; debouncer.cancel() } else notice.value = "替换失败"
+    }
+
+    fun dismiss() { engine.clear(); snapshot = null; stale.value = false; notice.value = null; panel.value = Panel.NONE }
+
+    fun selectPersona(id: String) {
+        persona.value = id; prefs.currentPersona = id
+        applySkin(id)
+        if (engine.state.value !is TransformState.Idle) convert(manual = true)
+    }
+
+    fun setMix(ids: List<String>) {
+        prefs.mixIds = ids; mixIds.value = prefs.mixIds
+        panel.value = Panel.NONE
+        selectPersona("chaos")
+    }
+
+    fun requestAuto(on: Boolean) {
+        if (on && !prefs.autoConsentShown) { panel.value = Panel.CONSENT; return }
+        prefs.autoConvert = on; autoConvert.value = on
+    }
+
+    fun confirmConsent() {
+        prefs.autoConsentShown = true; panel.value = Panel.NONE; requestAuto(true)
+    }
+
+    fun toggleBar() {
+        barVisible.value = !barVisible.value; prefs.barVisible = barVisible.value
+        if (!barVisible.value) dismiss()
+    }
+
+    private fun applySkin(id: String) {
+        if (!prefs.linkSkin) return
+        if (AimeThemeLoader.themes.isEmpty()) return
+        val theme = AIME_THEME_PREFIX + id
+        runCatching {
+            SettingsPreferences.setKeyboardTheme(app, theme)
+            AimeSkinState.sync(theme, mixIds.value)
+        }.onFailure { Log.w(TAG, "skin: ${it.javaClass.simpleName}") }
+    }
+}
