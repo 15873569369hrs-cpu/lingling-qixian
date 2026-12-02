@@ -33,4 +33,12 @@ class InstallIntegrityTest {
     fun unreadableSignatureDoesNotWarn() {
         assertEquals(InstallIntegrity.Result.UNKNOWN, InstallIntegrity.classify(emptyList(), emptyList()))
     }
+
+    @Test
+    fun chatterkeyOwnKeyIsOfficial() {
+        // 七嘴八舌是自己签名的 fork（用户 12-02「把非官方安装包的弹窗去掉」）；别人重签仍然提示
+        val fork = "95d278f3713bf9f464910d0cc60988f783edc68ae129876ec009498b0351a5f9"
+        assertEquals(InstallIntegrity.Result.OFFICIAL, InstallIntegrity.classify(listOf(fork), listOf(fork)))
+        assertEquals(InstallIntegrity.Result.FOREIGN, InstallIntegrity.classify(listOf(other), listOf(other)))
+    }
 }
