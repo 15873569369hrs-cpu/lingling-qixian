@@ -1,5 +1,6 @@
 package com.kingzcheung.xime.ui.keyboard
 
+import com.kingzcheung.xime.aime.theme.keyStyleDecoration
 import com.kingzcheung.xime.ui.theme.KeyShapes
 import com.kingzcheung.xime.ui.theme.VisualStyles
 import com.kingzcheung.xime.ui.theme.visualMaterial
@@ -2032,7 +2033,8 @@ internal fun ShiftCapsKeyButton(
             .then(if (liquidCap) Modifier.liquidGlassCap(shadowModifier.clip(keyClipShape).background(colors.background), keyCornerRadius)
                 else (if (honeycombEdge != null) Modifier.honeycombCap() else shadowModifier)
                     .clip(keyClipShape)
-                    .background(colors.background).visualMaterial(VisualStyles.current, keyCornerRadius, com.kingzcheung.xime.ui.theme.MaterialLevel.RAISED)),
+                    .background(colors.background).visualMaterial(VisualStyles.current, keyCornerRadius, com.kingzcheung.xime.ui.theme.MaterialLevel.RAISED)
+                    .keyStyleDecoration(com.kingzcheung.xime.aime.theme.aimeStyleFor("fn"), false, com.kingzcheung.xime.aime.theme.AimeSkinState.accent.value, isFunctionKey = true)),
         contentAlignment = Alignment.Center
     ) {
         // 空心箭头＝小写，实心＝下一个字母大写，实心加底横线＝大写锁定。

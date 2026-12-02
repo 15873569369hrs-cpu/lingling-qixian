@@ -59,6 +59,7 @@ import com.kingzcheung.xime.ui.theme.KeyboardColorScheme
 import com.kingzcheung.xime.ui.theme.KeyboardThemes
 import com.kingzcheung.xime.ui.theme.keyboardBackground
 import com.kingzcheung.xime.aime.theme.artCardSurface
+import com.kingzcheung.xime.aime.theme.artIconTile
 import com.kingzcheung.xime.ui.theme.visualMaterial
 import com.kingzcheung.xime.ui.theme.VisualStyles
 import com.kingzcheung.xime.ui.keyboard.legibleForTheme
@@ -96,7 +97,7 @@ internal fun SettingsGroupRow(index: Int, count: Int, modifier: Modifier = Modif
     val top = if (index == 0) radius else 0.dp
     val bottom = if (index >= count - 1) radius else 0.dp
     Column(modifier.fillMaxWidth()
-        .artCardSurface(RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom),
+        .artIconTile(RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom),
             MaterialTheme.colorScheme.surfaceContainerLow)) {
         if (index > 0) SettingsRowDivider()
         content()
@@ -166,7 +167,7 @@ fun SettingsItem(
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .artCardSurface(RoundedCornerShape(10.dp), MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                .artIconTile(RoundedCornerShape(10.dp), MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -253,7 +254,7 @@ fun SettingsToggleItem(
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .artCardSurface(RoundedCornerShape(10.dp), MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                .artIconTile(RoundedCornerShape(10.dp), MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(

@@ -45,13 +45,8 @@ class GoldenParityTest {
             val r = PostProcessor.process(p, src, c["raw"]!!.jsonPrimitive.content)
             assertEquals(c.toString(), c["limit"]!!.jsonPrimitive.int, PostProcessor.lengthLimit(p, src))
             assertEquals(c.toString(), c["needsRetry"]!!.jsonPrimitive.boolean, r.needsRetry)
-            if (p.isMix) {  // 补口癖用随机数，Kotlin 与 Python 序列不同：只比性质
-                // 每个分句至多补一种口癖：门槛是 min(3, 分句数)
-                val clauses = Regex("[^，,。！？!?；;]+[，,。！？!?；;]?").findAll(c["raw"]!!.jsonPrimitive.content).count()
-                assertTrue(r.text, Rules.countPersonasMarked(r.text, null) >= minOf(3, clauses))
-            } else {
-                assertEquals(c.toString(), c["text"]!!.jsonPrimitive.content, r.text)
-            }
+            // 用户 12-02 起混合模式不再用随机规则补口癖（口癖不足改为重试），结果确定，与 Python 逐字比对
+            assertEquals(c.toString(), c["text"]!!.jsonPrimitive.content, r.text)
         }
     }
 

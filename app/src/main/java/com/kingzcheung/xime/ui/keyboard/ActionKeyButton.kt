@@ -40,7 +40,7 @@ fun ActionKeyButton(
     val enter = if (text == "删除") LocalFunctionKeyColors.current else LocalEnterKeyColors.current
     IconKeyButton(icon = rememberVectorPainter(icon), onClick = onClick,
         backgroundColor = enter?.background ?: backgroundColor, iconColor = enter?.foreground ?: textColor, modifier = modifier,
-        onPress = onPress, onRelease = onRelease, contentDescription = text,
+        onPress = onPress, onRelease = onRelease, contentDescription = text, isEnterKey = text != "删除",
         shadowEnabled = shadowEnabled, shadowElevation = shadowElevation,
         shadowShapeRadius = shadowShapeRadius,
         // 键缝动效：删除往里收；其余都是回车（发送、搜索、完成……），点一下整排往上扫。

@@ -1047,6 +1047,8 @@ fun IconKeyButton(
     gapLight: GapLightKind = GapLightKind.PRESS,
     /** 长按做的事；为空时长按松手照旧算点一下（和以前一样）。 */
     onLongClick: (() -> Unit)? = null,
+    /** 七嘴八舌立绘皮肤：回车键画人格专属图案。 */
+    isEnterKey: Boolean = false,
 ) {
     var isPressed by remember { mutableStateOf(false) }
     val currentOnClick by rememberUpdatedState(onClick)
@@ -1120,7 +1122,8 @@ fun IconKeyButton(
                 pressed = isPressed, highlighted = isHighlighted,
                 opacityScale = glassFunctionKeyScale(backgroundColor),
                 functionDepth = glassFunctionKeyDepth(backgroundColor),
-            )), materialLevel = com.kingzcheung.xime.ui.theme.MaterialLevel.RAISED, gapLight = gapLight,
+            )).keyStyleDecoration(com.kingzcheung.xime.aime.theme.aimeStyleFor("fn"), isPressed, com.kingzcheung.xime.aime.theme.AimeSkinState.accent.value, isFunctionKey = true, isEnter = isEnterKey),
+                materialLevel = com.kingzcheung.xime.ui.theme.MaterialLevel.RAISED, gapLight = gapLight,
                 gapLightTrigger = gapLightTrigger),
         contentAlignment = Alignment.Center
     ) {
@@ -1288,7 +1291,8 @@ fun SwipeableIconKeyButton(
             .keyGlow(Modifier.then(if (honeycombEdge != null) Modifier else shadowModifier)
             .clip(keyClipShape)
             .background(feedbackColors.background)
-            .keyHeldHighlight(isPressed && feedback == KeyFlickFeedback.NORMAL), materialLevel = com.kingzcheung.xime.ui.theme.MaterialLevel.RAISED,
+            .keyHeldHighlight(isPressed && feedback == KeyFlickFeedback.NORMAL)
+            .keyStyleDecoration(com.kingzcheung.xime.aime.theme.aimeStyleFor("fn"), isPressed, com.kingzcheung.xime.aime.theme.AimeSkinState.accent.value, isFunctionKey = true), materialLevel = com.kingzcheung.xime.ui.theme.MaterialLevel.RAISED,
                 glowVisibility = if (feedback == KeyFlickFeedback.NORMAL) 1f else 1f - (flickPreview?.progress ?: 0f),
                 gapLight = gapLight)
             .then(if (honeycombEdge != null) Modifier.honeycombLabelArea(half = true) else Modifier),

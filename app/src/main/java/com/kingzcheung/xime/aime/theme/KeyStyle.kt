@@ -65,9 +65,9 @@ fun Modifier.keyStyleDecoration(
             drawContent()
             glass?.draw(this, glow)
             // 立绘皮肤：功能键是特色键（人格色玻璃 + 角上星光），普通键只有少量差异（淡染 / 小星光）。
-            if (art && isFunctionKey) {
-                drawRoundRect(Brush.verticalGradient(listOf(accent.copy(alpha = 0.30f), accent.copy(alpha = 0.12f))), cornerRadius = CornerRadius(r))
-                sparkle(Offset(size.width - 7.dp.toPx(), 7.dp.toPx()), 3.5.dp.toPx(), accent)
+            if (art && signatureKey) {
+                drawRoundRect(Brush.verticalGradient(listOf(accent.copy(alpha = 0.34f), accent.copy(alpha = 0.14f))), cornerRadius = CornerRadius(r))
+                if (!isSpace && !isEnter) sparkle(Offset(size.width - 7.dp.toPx(), 7.dp.toPx()), 3.5.dp.toPx(), accent)
             } else if (art && !signatureKey) when (glassVariant(label)) {
                 GlassVariant.TINT -> drawRoundRect(accent.copy(alpha = 0.14f), cornerRadius = CornerRadius(r))
                 GlassVariant.SPARKLE -> sparkle(Offset(size.width - 6.dp.toPx(), 6.dp.toPx()), 2.5.dp.toPx(), Color.White)
@@ -77,6 +77,7 @@ fun Modifier.keyStyleDecoration(
                 KeyStyle.PETAL -> {
                     if (pressed) daisy(center, size.minDimension * 0.22f, accent)
                     if (art && isSpace) { daisy(Offset(size.height * 0.6f, center.y), size.height * 0.16f, accent); daisy(Offset(size.width - size.height * 0.6f, center.y), size.height * 0.16f, accent) }
+                    if (art && isEnter) daisy(Offset(size.width - size.height * 0.32f, size.height * 0.3f), size.height * 0.14f, accent)
                 }
                 KeyStyle.OUTLINE -> {
                     if (persona) drawRoundRect(accent, cornerRadius = CornerRadius(r), style = Stroke(1.5.dp.toPx()),
@@ -84,12 +85,12 @@ fun Modifier.keyStyleDecoration(
                     if (art && (isSpace || isEnter)) shield(accent)
                 }
                 KeyStyle.CATPAW -> {
-                    if (isSpace) catEars(accent)
+                    if (isSpace || (art && isEnter)) catEars(accent)
                     if (pressed) pawPad(accent)
                 }
                 KeyStyle.LACE -> if (persona) {
                     laceEdge(accent)
-                    if (art && isSpace) waves(accent)
+                    if (art && (isSpace || isEnter)) waves(accent)
                 }
                 KeyStyle.GOLDEDGE -> {
                     if (persona) drawRoundRect(GOLD, cornerRadius = CornerRadius(r), style = Stroke(if (art) 1.2.dp.toPx() else 0.75.dp.toPx()))

@@ -26,8 +26,8 @@ data class AimeTheme(
 fun comboBackgroundPath(ids: List<String>): String = "/aime/combo/" + ids.joinToString("-") + ".webp"
 
 /** 立绘皮肤的遮罩：浅色用白色提亮（用户偏好明亮），深色压暗保证按键文字可读。 */
-internal const val ART_WASH_LIGHT = 0.32f
-internal const val ART_WASH_DARK = 0.52f
+internal const val ART_WASH_LIGHT = 0.24f
+internal const val ART_WASH_DARK = 0.42f
 
 fun parseHexColor(s: String): Color {
     val h = s.removePrefix("#")

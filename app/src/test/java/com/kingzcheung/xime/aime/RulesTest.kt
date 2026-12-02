@@ -84,8 +84,9 @@ class RulesTest {
         val ok = "今天加班到十点，本猫猫极其不想干了。这事，我认。"
         assertEquals(ok, PostProcessor.process(p("chaos"), long, ok, two).text)
         val three = listOf("grok", "doubao", "claude")
+        // 用户 12-02：口癖不足不再用规则在原文前后补，改为再问一次模型
         val r = PostProcessor.process(p("chaos"), long, "今天加班到十点，不想干了，老板还在发消息，饭没吃。", three)
-        assertEquals(r.text, 3, Rules.countPersonasMarked(r.text, three))
+        assertTrue(r.toString(), r.needsRetry)
     }
 
     @Test fun lengthIsCodePoints() {

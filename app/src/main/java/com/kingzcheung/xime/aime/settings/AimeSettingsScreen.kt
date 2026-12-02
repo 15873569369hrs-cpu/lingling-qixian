@@ -88,9 +88,11 @@ private fun MainPage(onBack: () -> Unit, onOpenKeyboardSettings: () -> Unit, go:
         }
     }
 
+    // 滚动位置放在 key(tick) 外面：改一个设置会按 tick 重建列表来重读偏好，但不能把页面弹回顶部（用户 12-02）。
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     Scaffold(topBar = { AimeTopBar("AI 娘", onBack) }) { pad ->
         androidx.compose.runtime.key(tick) {
-            LazyColumn(Modifier.fillMaxSize().padding(pad)) {
+            LazyColumn(Modifier.fillMaxSize().padding(pad), state = listState) {
                 item {
                     AimeCard("转换后端") {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

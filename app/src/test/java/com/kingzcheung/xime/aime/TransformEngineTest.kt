@@ -52,6 +52,19 @@ class TransformEngineTest {
         assertEquals("claude", (engine.state.value as TransformState.Done).result.request.personaId)
     }
 
+    /** 用户 12-02：同一句话手动再转一次要有差异，手动转换不走缓存。 */
+    @Test fun manualConvertAlwaysAsksAgain() = runTest {
+        var calls = 0
+        val engine = TransformEngine(backgroundScope) { r -> calls++; ok(r, "v$calls") }
+        engine.submit(req("claude").copy(manual = true)); settle()
+        engine.submit(req("claude").copy(manual = true)); settle()
+        assertEquals(2, calls)
+        assertEquals("v2", (engine.state.value as TransformState.Done).result.candidates[0])
+        // 自动转换仍可用上次的结果，省一次请求
+        engine.submit(req("claude")); settle()
+        assertEquals(2, calls)
+    }
+
     /** Review Focus 2：gpt 在途时切到 gemini，gpt 的结果不能显示出来。 */
     @Test fun staleResultForOtherPersonaIsDropped() = runTest {
         val gate = CompletableDeferred<Unit>()

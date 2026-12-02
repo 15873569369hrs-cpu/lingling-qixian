@@ -96,7 +96,8 @@ class RemoteBackendTest {
     }
 
     @Test fun mixIdsReachPromptAndPost() {
-        server.enqueue(openai("今天加班到十点，不想干了。"))
+        server.enqueue(openai("今天加班到十点，不想干了。"))  // 口癖不足 → 重试
+        server.enqueue(openai("十点才下班，本猫猫极其想撂挑子。这事，不干了。"))
         val r = run(transformer(), pid = "chaos", mix = listOf("gemini", "deepseek"))
         val sys = Json.parseToJsonElement(server.takeRequest().body!!.utf8()).jsonObject["messages"]!!.jsonArray[0]
             .jsonObject["content"]!!.jsonPrimitive.content

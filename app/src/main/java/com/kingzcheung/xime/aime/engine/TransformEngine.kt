@@ -14,7 +14,7 @@ sealed interface TransformState {
     data class Failed(val result: TransformResult) : TransformState
 }
 
-/** 一次只跑一个请求：新请求取消旧的；旧请求（含别的人格）的迟到结果一律丢弃；成功结果进 LRU 缓存。 */
+/** 一次只跑一个请求：新请求取消旧的；旧请求（含别的人格）的迟到结果一律丢弃；成功结果进 LRU 缓存（只给自动转换用）。 */
 class TransformEngine(
     private val scope: CoroutineScope,
     private val transform: suspend (TransformRequest) -> TransformResult,
@@ -32,7 +32,8 @@ class TransformEngine(
         job?.cancel()
         val gen = ++generation
         val key = req.copy(manual = false)
-        cache[key]?.let { _state.value = TransformState.Done(it.copy(request = req)); return }
+        // 手动转换（点「转换」、↻）每次都重新问模型，同一句话也会有差异（用户 12-02）；自动转换才用缓存省请求。
+        if (!req.manual) cache[key]?.let { _state.value = TransformState.Done(it.copy(request = req)); return }
         _state.value = TransformState.Loading(req)
         job = scope.launch {
             val r = transform(req)

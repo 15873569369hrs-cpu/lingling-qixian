@@ -183,8 +183,9 @@ fun XimeTheme(
         val art = com.kingzcheung.xime.aime.ui.aimeAppBackground(effectiveThemeId) != null
         androidx.compose.runtime.CompositionLocalProvider(com.kingzcheung.xime.aime.theme.LocalArtBackdrop provides art) { MaterialTheme(
             colorScheme = if (art) colorScheme.copy(
-                background = colorScheme.background.copy(alpha = if (darkTheme) 0.66f else 0.55f),
-                surface = colorScheme.surface.copy(alpha = if (darkTheme) 0.82f else 0.74f),
+                // 页面底色和标题栏全透明，蒙雾只在 AimeAppBackground 里画一层；弹窗、菜单用 surfaceContainer*，仍不透明。
+                background = Color.Transparent,
+                surface = Color.Transparent,
             ) else colorScheme,
             content = content
         ) }
