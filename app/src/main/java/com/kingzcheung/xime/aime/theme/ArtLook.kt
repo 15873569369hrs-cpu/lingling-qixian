@@ -8,6 +8,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -68,5 +69,35 @@ fun glassVariant(label: String): GlassVariant {
         0, 1 -> GlassVariant.TINT
         2, 3 -> GlassVariant.SPARKLE
         else -> GlassVariant.PLAIN
+    }
+}
+
+/**
+ * 立绘皮肤的配色：页面底色和标题栏透明，透出立绘。只把透明度降到 0、颜色本身不动——
+ * 剪切板卡片、弹窗等会把 surface 补成不透明来用，用 Color.Transparent 时补出来是纯黑（用户 12-02「剪切板纯黑看不清字」）。
+ */
+fun artColorScheme(scheme: androidx.compose.material3.ColorScheme): androidx.compose.material3.ColorScheme =
+    scheme.copy(background = scheme.background.copy(alpha = 0f), surface = scheme.surface.copy(alpha = 0f))
+
+/** 剪切板卡片底色：立绘皮肤下是半透明玻璃（透出一点立绘，字仍清楚），否则照旧实底。 */
+fun artClipboardCardFill(art: Boolean, solid: Color): Color = if (art) solid.copy(alpha = 0.7f) else solid
+
+/** 立绘皮肤的炫彩边缘：和玻璃键同款，一道白色亮边加一圈彩虹色散（用户 12-02「剪切板也设置成炫彩边缘」）。 */
+fun Modifier.artGlassEdge(corner: androidx.compose.ui.unit.Dp): Modifier = drawWithCache {
+    val r = corner.toPx()
+    val w = 1.dp.toPx()
+    val d = 1.5.dp.toPx()
+    val inset = w + d / 2
+    val rim = androidx.compose.ui.graphics.Brush.linearGradient(
+        listOf(Color.White.copy(alpha = 0.95f), Color.White.copy(alpha = 0.18f)), Offset.Zero, Offset(size.width, size.height))
+    val dispersion = androidx.compose.ui.graphics.Brush.sweepGradient(AimeFx.DISPERSION, Offset(size.width / 2, size.height / 2))
+    onDrawWithContent {
+        drawContent()
+        drawRoundRect(rim, Offset(w / 2, w / 2), androidx.compose.ui.geometry.Size(size.width - w, size.height - w),
+            androidx.compose.ui.geometry.CornerRadius(r), style = androidx.compose.ui.graphics.drawscope.Stroke(w))
+        drawRoundRect(dispersion, Offset(inset, inset),
+            androidx.compose.ui.geometry.Size(size.width - 2 * inset, size.height - 2 * inset),
+            androidx.compose.ui.geometry.CornerRadius((r - inset).coerceAtLeast(0f)), alpha = 0.8f,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(d))
     }
 }

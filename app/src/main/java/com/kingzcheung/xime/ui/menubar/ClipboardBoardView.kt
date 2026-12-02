@@ -1,5 +1,6 @@
 package com.kingzcheung.xime.ui.menubar
 
+import com.kingzcheung.xime.aime.theme.artGlassEdge
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
@@ -972,14 +973,17 @@ private fun ClipboardRecordCard(
     val shape = RoundedCornerShape(clipboardCardCorner(previewHeight == ClipboardPinnedRowHeight))
     val oneLine = previewHeight == ClipboardPinnedRowHeight
     val liquid = com.kingzcheung.xime.ui.theme.LiquidGlass.surfacesOn()
+    // 立绘皮肤：卡片是半透明玻璃 + 和按键同款的炫彩边缘（用户 12-02）。
+    val art = com.kingzcheung.xime.aime.theme.AimeSkinState.art.value
     BoxWithConstraints(modifier.fillMaxWidth()
         .then(if (previewHeight != null) Modifier.height(previewHeight) else Modifier)
         .clip(shape)
-        .background(frostedKeyColor(if (highlighted) colors.secondaryContainer else clipboardCardColor(),
-            colors.onSurface, glass))
+        .background(com.kingzcheung.xime.aime.theme.artClipboardCardFill(art && !highlighted,
+            frostedKeyColor(if (highlighted) colors.secondaryContainer else clipboardCardColor(), colors.onSurface, glass)))
         // 黑白主题深色是纯黑底：卡片不铺灰，靠描边看出边界（与设置页卡片的 idleBorderAlpha 一致，#82）。
         // 液态玻璃：没选中的卡片用按键同款细亮边代替淡描边；选中、键盘焦点的 2dp 强调色描边不变。
-        .then(if (!highlighted && liquid) Modifier.liquidGlassEdge(clipboardCardCorner(oneLine))
+        .then(if (!highlighted && art) Modifier.artGlassEdge(clipboardCardCorner(oneLine))
+            else if (!highlighted && liquid) Modifier.liquidGlassEdge(clipboardCardCorner(oneLine))
             else Modifier.border(if (highlighted) 2.dp else .5.dp,
                 if (highlighted) colors.primary
                 else colors.onSurface.copy(alpha = if (colors.surface.isNearBlack()) idleBorderAlpha(colors.surface) else .08f), shape))
