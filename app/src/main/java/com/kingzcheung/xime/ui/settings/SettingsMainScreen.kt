@@ -144,6 +144,8 @@ fun SettingsMainContent(
             state = listState,
             modifier = Modifier.settingsGutterScroll(listState, scrollBehavior.nestedScrollConnection)
                 .fillMaxSize()
+                // 立绘背景下标题栏全透明：列表不能再从标题底下滑过去，否则字叠字（录教程时发现）。
+                .then(com.kingzcheung.xime.aime.theme.clipUnderBar(com.kingzcheung.xime.aime.theme.LocalArtBackdrop.current, innerPadding.calculateTopPadding()))
                 .nestedScroll(scrollBehavior.nestedScrollConnection)
                 .consumeWindowInsets(innerPadding)
                 .padding(horizontal = 16.dp),

@@ -8,6 +8,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -48,6 +49,15 @@ fun Modifier.artIconTile(shape: Shape, fill: Color): Modifier =
  * 页面底色和标题栏在立绘模式下全透明，只由这一层保证文字可读。
  */
 fun appWash(dark: Boolean): Color = if (dark) Color(0xFF0E0D12).copy(alpha = 0.45f) else Color.White.copy(alpha = 0.32f)
+
+/** 立绘背景下透明标题栏的那一截不画列表内容（只透出立绘）；没有立绘时原样，列表照旧从实底标题栏下面滑过。 */
+fun clipUnderBar(art: Boolean, top: androidx.compose.ui.unit.Dp): Modifier =
+    if (!art) Modifier else Modifier.drawWithContent {
+        drawContext.canvas.save()
+        drawContext.canvas.clipRect(0f, top.toPx(), size.width + 10_000f, size.height + 10_000f)
+        drawContent()
+        drawContext.canvas.restore()
+    }
 
 /** 立绘皮肤里普通字母键的少量差异：大部分纯玻璃，少数淡淡染一层人格色或带一颗小星光。 */
 enum class GlassVariant { PLAIN, TINT, SPARKLE }

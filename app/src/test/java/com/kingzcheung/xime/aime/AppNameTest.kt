@@ -14,6 +14,9 @@ class AppNameTest {
         val strings = read("res/values/strings.xml")
         assertTrue("<string name=\"app_name\" translatable=\"false\">泠泠七弦</string>" in strings)
         assertTrue("<string name=\"settings_title\">泠泠七弦 设置</string>" in strings)
+        // 首页「启用/选择输入法」「关于」也是资源里的字（录教程时发现还写着 CyIME）
+        assertTrue("<string name=\"item_about_title\">关于 泠泠七弦</string>" in strings)
+        assertTrue("<string name=\"item_enable_ime_summary\">在系统设置中启用 泠泠七弦</string>" in strings)
     }
 
     @Test fun systemInputMethodListUsesNewName() {
