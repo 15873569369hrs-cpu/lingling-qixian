@@ -145,10 +145,14 @@ object KeyboardThemes {
             .filterKeys { it !in existingIds }
             .map { (id, entry) -> buildSchemeFromConfig(context, id, entry) }
             .filterNotNull()
-        val loaded = withDynamicTheme(context, overridden + newThemes)
+        val loaded = withDynamicTheme(context, overridden + newThemes) +
+            com.kingzcheung.xime.aime.theme.AimeThemeLoader.schemes(context)
         // 3) 用户选了自己的图片时，按沿用的主题配色生成「我的图片」
         themesCache = loaded + listOfNotNull(CustomImageTheme.build(context, loaded))
         themesMapCache = themesCache.associateBy { it.id }
+        com.kingzcheung.xime.aime.theme.AimeSkinState.sync(
+            com.kingzcheung.xime.settings.SettingsPreferences.getKeyboardTheme(context),
+            com.kingzcheung.xime.aime.prefs.AimePrefs.of(context).mixIds)
     }
 
     /**

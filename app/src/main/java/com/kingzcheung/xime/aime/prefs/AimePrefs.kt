@@ -1,5 +1,6 @@
 package com.kingzcheung.xime.aime.prefs
 
+import android.content.Context
 import com.kingzcheung.xime.aime.backend.BackendMode
 import com.kingzcheung.xime.aime.rules.Rules
 import kotlinx.serialization.Serializable
@@ -85,5 +86,8 @@ class AimePrefs(private val store: KeyValueStore) {
         }.orEmpty()
         set(v) = store.putString("aime_binding", json.encodeToString(bindingSer, v.mapValues { (_, p) -> listOf(p.first, p.second) }))
 
-    companion object { const val MAX_COMBOS = 3 }
+    companion object {
+        const val MAX_COMBOS = 3
+        fun of(context: Context) = AimePrefs(SharedPrefsStore(context.getSharedPreferences("aime_prefs", Context.MODE_PRIVATE)))
+    }
 }

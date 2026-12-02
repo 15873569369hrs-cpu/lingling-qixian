@@ -1,6 +1,7 @@
 package com.kingzcheung.xime.ui.keyboard
 
 import com.kingzcheung.xime.ui.theme.KeyShapes
+import com.kingzcheung.xime.aime.theme.keyStyleDecoration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -201,7 +202,7 @@ fun KeyButton(
             }
         } else Modifier
     }
-    val keyCornerRadius = LocalKeyCornerRadius.current
+    val keyCornerRadius = com.kingzcheung.xime.aime.theme.AimeSkinState.keyStyle.value?.cornerRadius ?: LocalKeyCornerRadius.current
     val keyClipShape = remember(keyCornerRadius) { RoundedCornerShape(keyCornerRadius) }
     
     // 辅助函数：生成更深的颜色（混合黑色）
@@ -230,7 +231,7 @@ fun KeyButton(
                 pressed = isPressed, highlighted = isHighlighted,
                 opacityScale = glassFunctionKeyScale(backgroundColor),
                 functionDepth = glassFunctionKeyDepth(backgroundColor),
-            )).keyHeldHighlight(isPressed),
+            )).keyHeldHighlight(isPressed).keyStyleDecoration(com.kingzcheung.xime.aime.theme.aimeStyleFor(text), isPressed, com.kingzcheung.xime.aime.theme.AimeSkinState.accent.value, isSpace = com.kingzcheung.xime.aime.theme.isSpaceLabel(text), isEnter = com.kingzcheung.xime.aime.theme.isEnterLabel(text)),
                 // 键缝动效的长按进度：这个键有长按动作才画。
                 gapLightHoldMillis = keyActions.longPressDelayMillis(
                     androidx.compose.ui.platform.LocalViewConfiguration.current.longPressTimeoutMillis)),
@@ -703,7 +704,7 @@ fun SwipeableKeyButton(
             }
         } else Modifier
     }
-    val keyCornerRadius = LocalKeyCornerRadius.current
+    val keyCornerRadius = com.kingzcheung.xime.aime.theme.AimeSkinState.keyStyle.value?.cornerRadius ?: LocalKeyCornerRadius.current
     val keyClipShape = remember(keyCornerRadius, hexagonal) { if (hexagonal) HexagonShape else RoundedCornerShape(keyCornerRadius) }
     val keyLabelFontFamily = AppFonts.keyLabelFontFamily
     val keyFontFamily = AppFonts.keyFontFamily
@@ -745,7 +746,7 @@ fun SwipeableKeyButton(
                 pressed = pressedLook, highlighted = isHighlighted,
                 opacityScale = glassFunctionKeyScale(resolvedBackground),
                 functionDepth = glassFunctionKeyDepth(resolvedBackground),
-            )).keyHeldHighlight(pressedLook),
+            )).keyHeldHighlight(pressedLook).keyStyleDecoration(com.kingzcheung.xime.aime.theme.aimeStyleFor(text), pressedLook, com.kingzcheung.xime.aime.theme.AimeSkinState.accent.value, isSpace = com.kingzcheung.xime.aime.theme.isSpaceLabel(text), isEnter = com.kingzcheung.xime.aime.theme.isEnterLabel(text)),
                 // 键缝动效的长按进度：按这个键实际生效的那套手势算（角标长按、长按菜单、九键数字），没有长按就不画。
                 gapLightHoldMillis = effectiveActions.longPressDelayMillis(
                     androidx.compose.ui.platform.LocalViewConfiguration.current.longPressTimeoutMillis),
@@ -1071,7 +1072,7 @@ fun IconKeyButton(
             }
         } else Modifier
     }
-    val keyCornerRadius = LocalKeyCornerRadius.current
+    val keyCornerRadius = com.kingzcheung.xime.aime.theme.AimeSkinState.keyStyle.value?.cornerRadius ?: LocalKeyCornerRadius.current
     val keyClipShape = remember(keyCornerRadius) { RoundedCornerShape(keyCornerRadius) }
     
     // 辅助函数：生成更深的颜色（混合黑色）
@@ -1219,7 +1220,7 @@ fun SwipeableIconKeyButton(
             }
         } else Modifier
     }
-    val keyCornerRadius = LocalKeyCornerRadius.current
+    val keyCornerRadius = com.kingzcheung.xime.aime.theme.AimeSkinState.keyStyle.value?.cornerRadius ?: LocalKeyCornerRadius.current
     val honeycombEdge = LocalHoneycombEdge.current
     val keyClipShape = remember(keyCornerRadius, honeycombEdge) {
         honeycombEdge?.let(::HalfHexagonShape) ?: RoundedCornerShape(keyCornerRadius)
