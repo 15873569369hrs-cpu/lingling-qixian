@@ -90,9 +90,17 @@ private fun MainPage(onBack: () -> Unit, onOpenKeyboardSettings: () -> Unit, go:
 
     // 滚动位置放在 key(tick) 外面：改一个设置会按 tick 重建列表来重读偏好，但不能把页面弹回顶部（用户 12-02）。
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    var tryText by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     Scaffold(topBar = { AimeTopBar("AI 娘", onBack) }) { pad ->
         androidx.compose.runtime.key(tick) {
             LazyColumn(Modifier.fillMaxSize().padding(pad), state = listState) {
+                item {
+                    // 配好服务商后就地试一句，不用切到别的应用（教程视频也在这里演示）。
+                    AimeCard("试一试") {
+                        androidx.compose.material3.OutlinedTextField(tryText, { tryText = it }, Modifier.fillMaxWidth(),
+                            placeholder = { Text("在这里打一句话，再点键盘上方的 AI 娘转换") }, minLines = 2)
+                    }
+                }
                 item {
                     AimeCard("转换后端") {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

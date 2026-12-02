@@ -49,6 +49,17 @@ fun Modifier.artIconTile(shape: Shape, fill: Color): Modifier =
  */
 fun appWash(dark: Boolean): Color = if (dark) Color(0xFF0E0D12).copy(alpha = 0.45f) else Color.White.copy(alpha = 0.32f)
 
+/**
+ * 立绘皮肤下的配色：应用设置页（[appPage]）底色和标题栏全透明，蒙雾只由 AimeAppBackground 画一层；
+ * 键盘保持原来的半透明底，不能跟着设置页一起变透明。
+ */
+fun artColorScheme(base: androidx.compose.material3.ColorScheme, dark: Boolean, appPage: Boolean): androidx.compose.material3.ColorScheme =
+    if (appPage) base.copy(background = Color.Transparent, surface = Color.Transparent)
+    else base.copy(
+        background = base.background.copy(alpha = if (dark) 0.66f else 0.55f),
+        surface = base.surface.copy(alpha = if (dark) 0.82f else 0.74f),
+    )
+
 /** 立绘皮肤里普通字母键的少量差异：大部分纯玻璃，少数淡淡染一层人格色或带一颗小星光。 */
 enum class GlassVariant { PLAIN, TINT, SPARKLE }
 
