@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Card
+import com.kingzcheung.xime.aime.theme.artCardSurface
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,7 +34,8 @@ internal fun AimeTopBar(title: String, onBack: () -> Unit) {
 
 @Composable
 internal fun AimeCard(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
-    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+        .artCardSurface(androidx.compose.foundation.shape.RoundedCornerShape(12.dp), MaterialTheme.colorScheme.surfaceContainerHighest)) {
         Column(Modifier.padding(16.dp)) {
             title?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary) }
             content()

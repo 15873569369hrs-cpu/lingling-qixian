@@ -181,12 +181,12 @@ fun XimeTheme(
     ) {
         // 七嘴八舌立绘皮肤：页面底色半透明，透出 MainActivity 最底层的人格立绘（卡片、弹窗仍不透明）。
         val art = com.kingzcheung.xime.aime.ui.aimeAppBackground(effectiveThemeId) != null
-        MaterialTheme(
+        androidx.compose.runtime.CompositionLocalProvider(com.kingzcheung.xime.aime.theme.LocalArtBackdrop provides art) { MaterialTheme(
             colorScheme = if (art) colorScheme.copy(
-                background = colorScheme.background.copy(alpha = if (darkTheme) 0.78f else 0.68f),
+                background = colorScheme.background.copy(alpha = if (darkTheme) 0.66f else 0.55f),
                 surface = colorScheme.surface.copy(alpha = if (darkTheme) 0.82f else 0.74f),
             ) else colorScheme,
             content = content
-        )
+        ) }
     }
 }

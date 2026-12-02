@@ -58,6 +58,7 @@ import com.kingzcheung.xime.settings.KeyboardColorsConfig
 import com.kingzcheung.xime.ui.theme.KeyboardColorScheme
 import com.kingzcheung.xime.ui.theme.KeyboardThemes
 import com.kingzcheung.xime.ui.theme.keyboardBackground
+import com.kingzcheung.xime.aime.theme.artCardSurface
 import com.kingzcheung.xime.ui.theme.visualMaterial
 import com.kingzcheung.xime.ui.theme.VisualStyles
 import com.kingzcheung.xime.ui.keyboard.legibleForTheme
@@ -76,15 +77,12 @@ fun SettingsSection(
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(bottom = 8.dp)
         )
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            shadowElevation = 0.dp
-        ) {
-            Column(Modifier.settingsSearchAnchor(searchKey)
-                .visualMaterial(VisualStyles.current, 12.dp, level = com.kingzcheung.xime.ui.theme.MaterialLevel.RAISED), content = content)
-        }
+        val art = com.kingzcheung.xime.aime.theme.LocalArtBackdrop.current
+        Column(Modifier.fillMaxWidth()
+            .artCardSurface(RoundedCornerShape(12.dp), MaterialTheme.colorScheme.surfaceContainerLow)
+            .settingsSearchAnchor(searchKey)
+            .then(if (art) Modifier else Modifier.visualMaterial(VisualStyles.current, 12.dp, level = com.kingzcheung.xime.ui.theme.MaterialLevel.RAISED)),
+            content = content)
     }
 }
 
@@ -98,8 +96,8 @@ internal fun SettingsGroupRow(index: Int, count: Int, modifier: Modifier = Modif
     val top = if (index == 0) radius else 0.dp
     val bottom = if (index >= count - 1) radius else 0.dp
     Column(modifier.fillMaxWidth()
-        .clip(RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom))
-        .background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+        .artCardSurface(RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom),
+            MaterialTheme.colorScheme.surfaceContainerLow)) {
         if (index > 0) SettingsRowDivider()
         content()
     }
@@ -168,8 +166,7 @@ fun SettingsItem(
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                .artCardSurface(RoundedCornerShape(10.dp), MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -256,8 +253,7 @@ fun SettingsToggleItem(
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                .artCardSurface(RoundedCornerShape(10.dp), MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(

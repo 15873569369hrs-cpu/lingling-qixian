@@ -1,5 +1,6 @@
 package com.kingzcheung.xime.ui.keyboard
 
+import com.kingzcheung.xime.aime.theme.keyStyleDecoration
 import com.kingzcheung.xime.ui.theme.KeyShapes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -412,6 +413,8 @@ fun SpaceKeyButton(
             .keyGlow(Modifier.then(shadow)
             .clip(RoundedCornerShape(LocalKeyCornerRadius.current))
             .background(cancelColors?.background ?: keyFill)
+            .keyStyleDecoration(com.kingzcheung.xime.aime.theme.aimeStyleFor(" "), pressed,
+                com.kingzcheung.xime.aime.theme.AimeSkinState.accent.value, isSpace = true)
             .drawBehind {
                 // 开始说话：强调色从按住的地方铺满整个空格，之后随音量轻轻变深；上滑时一点点让给删除色。
                 val spread = voiceSpread.value * (1f - cancelProgress)

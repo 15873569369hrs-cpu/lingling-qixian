@@ -96,7 +96,7 @@ internal fun glassFunctionKeyDepth(background: Color): Float {
 
 private fun com.kingzcheung.xime.ui.theme.KeyboardPalette.isWhiteGlass() = background.luminance() >= .5f
 
-private fun com.kingzcheung.xime.ui.theme.KeyboardPalette.isThemeFunctionKey(background: Color): Boolean {
+internal fun com.kingzcheung.xime.ui.theme.KeyboardPalette.isThemeFunctionKey(background: Color): Boolean {
     fun Color.sameRgb(other: Color) = kotlin.math.abs(red - other.red) < 0.004f &&
         kotlin.math.abs(green - other.green) < 0.004f && kotlin.math.abs(blue - other.blue) < 0.004f
     return background.sameRgb(function) && !key.sameRgb(function)

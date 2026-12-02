@@ -47,6 +47,7 @@ fun Modifier.keyStyleDecoration(
     isFunctionKey: Boolean = false,
     isSpace: Boolean = false,
     isEnter: Boolean = false,
+    label: String = "",
 ): Modifier {
     if (style == null) return this
     val art = AimeSkinState.art.value
@@ -63,6 +64,15 @@ fun Modifier.keyStyleDecoration(
         onDrawWithContent {
             drawContent()
             glass?.draw(this, glow)
+            // 立绘皮肤：功能键是特色键（人格色玻璃 + 角上星光），普通键只有少量差异（淡染 / 小星光）。
+            if (art && isFunctionKey) {
+                drawRoundRect(Brush.verticalGradient(listOf(accent.copy(alpha = 0.30f), accent.copy(alpha = 0.12f))), cornerRadius = CornerRadius(r))
+                sparkle(Offset(size.width - 7.dp.toPx(), 7.dp.toPx()), 3.5.dp.toPx(), accent)
+            } else if (art && !signatureKey) when (glassVariant(label)) {
+                GlassVariant.TINT -> drawRoundRect(accent.copy(alpha = 0.14f), cornerRadius = CornerRadius(r))
+                GlassVariant.SPARKLE -> sparkle(Offset(size.width - 6.dp.toPx(), 6.dp.toPx()), 2.5.dp.toPx(), Color.White)
+                GlassVariant.PLAIN -> Unit
+            }
             when (style) {
                 KeyStyle.PETAL -> {
                     if (pressed) daisy(center, size.minDimension * 0.22f, accent)
@@ -119,6 +129,16 @@ private class GlassBrushes(size: Size, private val r: Float, center: Offset) {
             CornerRadius((r - inset).coerceAtLeast(0f)), alpha = 0.45f + 0.55f * glow, style = Stroke(d + 1.5.dp.toPx() * glow))
         if (glow > 0f) drawRoundRect(Color.White.copy(alpha = 0.22f * glow), cornerRadius = cr)
     }
+}
+
+/** 四角星光：特色键用人格色，普通键用白色小一号。 */
+private fun DrawScope.sparkle(c: Offset, r: Float, color: Color) {
+    val k = r * 0.28f
+    val p = Path().apply {
+        moveTo(c.x, c.y - r); quadraticTo(c.x + k, c.y - k, c.x + r, c.y); quadraticTo(c.x + k, c.y + k, c.x, c.y + r)
+        quadraticTo(c.x - k, c.y + k, c.x - r, c.y); quadraticTo(c.x - k, c.y - k, c.x, c.y - r); close()
+    }
+    drawPath(p, color.copy(alpha = 0.9f))
 }
 
 private fun DrawScope.shield(accent: Color) {

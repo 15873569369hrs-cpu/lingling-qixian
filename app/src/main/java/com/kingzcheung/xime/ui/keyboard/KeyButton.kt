@@ -231,7 +231,8 @@ fun KeyButton(
                 pressed = isPressed, highlighted = isHighlighted,
                 opacityScale = glassFunctionKeyScale(backgroundColor),
                 functionDepth = glassFunctionKeyDepth(backgroundColor),
-            )).keyHeldHighlight(isPressed).keyStyleDecoration(com.kingzcheung.xime.aime.theme.aimeStyleFor(text), isPressed, com.kingzcheung.xime.aime.theme.AimeSkinState.accent.value, isSpace = com.kingzcheung.xime.aime.theme.isSpaceLabel(text), isEnter = com.kingzcheung.xime.aime.theme.isEnterLabel(text)),
+            )).keyHeldHighlight(isPressed).keyStyleDecoration(com.kingzcheung.xime.aime.theme.aimeStyleFor(text), isPressed, com.kingzcheung.xime.aime.theme.AimeSkinState.accent.value, isSpace = com.kingzcheung.xime.aime.theme.isSpaceLabel(text), isEnter = com.kingzcheung.xime.aime.theme.isEnterLabel(text),
+                isFunctionKey = com.kingzcheung.xime.ui.theme.LocalKeyboardPalette.current?.isThemeFunctionKey(backgroundColor) == true, label = text),
                 // 键缝动效的长按进度：这个键有长按动作才画。
                 gapLightHoldMillis = keyActions.longPressDelayMillis(
                     androidx.compose.ui.platform.LocalViewConfiguration.current.longPressTimeoutMillis)),
@@ -746,7 +747,8 @@ fun SwipeableKeyButton(
                 pressed = pressedLook, highlighted = isHighlighted,
                 opacityScale = glassFunctionKeyScale(resolvedBackground),
                 functionDepth = glassFunctionKeyDepth(resolvedBackground),
-            )).keyHeldHighlight(pressedLook).keyStyleDecoration(com.kingzcheung.xime.aime.theme.aimeStyleFor(text), pressedLook, com.kingzcheung.xime.aime.theme.AimeSkinState.accent.value, isSpace = com.kingzcheung.xime.aime.theme.isSpaceLabel(text), isEnter = com.kingzcheung.xime.aime.theme.isEnterLabel(text)),
+            )).keyHeldHighlight(pressedLook).keyStyleDecoration(com.kingzcheung.xime.aime.theme.aimeStyleFor(text), pressedLook, com.kingzcheung.xime.aime.theme.AimeSkinState.accent.value, isSpace = com.kingzcheung.xime.aime.theme.isSpaceLabel(text), isEnter = com.kingzcheung.xime.aime.theme.isEnterLabel(text),
+                isFunctionKey = com.kingzcheung.xime.ui.theme.LocalKeyboardPalette.current?.isThemeFunctionKey(backgroundColor) == true, label = text),
                 // 键缝动效的长按进度：按这个键实际生效的那套手势算（角标长按、长按菜单、九键数字），没有长按就不画。
                 gapLightHoldMillis = effectiveActions.longPressDelayMillis(
                     androidx.compose.ui.platform.LocalViewConfiguration.current.longPressTimeoutMillis),

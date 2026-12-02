@@ -2,23 +2,23 @@
   "id": "grok",
   "name": "Grok",
   "keyStyle": "goldedge",
-  "primary": "#C9A227",
+  "primary": "#F2B630",
   "light": {
-    "keyboardBg": "#000000",
-    "keyBg": "#0A0A0A",
-    "keyText": "#D4AF37",
-    "specialKey": "#1A1608",
-    "specialKeyText": "#D4AF37",
-    "accent": "#C9A227",
-    "candidateText": "#D4AF37"
+    "keyboardBg": "#FFF4D2",
+    "keyBg": "#FFFBEC",
+    "keyText": "#4A3000",
+    "specialKey": "#C98A0C",
+    "specialKeyText": "#1F1F1F",
+    "accent": "#F2B630",
+    "candidateText": "#4A3000"
   },
   "dark": {
-    "keyboardBg": "#000000",
-    "keyBg": "#0A0A0A",
-    "keyText": "#D4AF37",
-    "specialKey": "#1A1608",
-    "specialKeyText": "#D4AF37",
-    "accent": "#C9A227",
-    "candidateText": "#D4AF37"
+    "keyboardBg": "#31271A",
+    "keyBg": "#564630",
+    "keyText": "#F2EEF6",
+    "specialKey": "#85641A",
+    "specialKeyText": "#FFFFFF",
+    "accent": "#F2B630",
+    "candidateText": "#F2EEF6"
   }
 }

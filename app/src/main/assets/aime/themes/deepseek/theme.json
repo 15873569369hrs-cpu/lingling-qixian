@@ -2,23 +2,23 @@
   "id": "deepseek",
   "name": "鱼八股",
   "keyStyle": "lace",
-  "primary": "#7A9BC4",
+  "primary": "#4FB3F0",
   "light": {
-    "keyboardBg": "#1B2A4A",
-    "keyBg": "#2B3F6B",
-    "keyText": "#FFFFFF",
-    "specialKey": "#142039",
-    "specialKeyText": "#FFFFFF",
-    "accent": "#7A9BC4",
-    "candidateText": "#FFFFFF"
+    "keyboardBg": "#E3F4FF",
+    "keyBg": "#F7FCFF",
+    "keyText": "#0B3A5C",
+    "specialKey": "#2F8FD0",
+    "specialKeyText": "#1F1F1F",
+    "accent": "#4FB3F0",
+    "candidateText": "#0B3A5C"
   },
   "dark": {
-    "keyboardBg": "#1B2A4A",
-    "keyBg": "#2B3F6B",
-    "keyText": "#FFFFFF",
-    "specialKey": "#142039",
+    "keyboardBg": "#1B2735",
+    "keyBg": "#32455A",
+    "keyText": "#F2EEF6",
+    "specialKey": "#2B6284",
     "specialKeyText": "#FFFFFF",
-    "accent": "#7A9BC4",
-    "candidateText": "#FFFFFF"
+    "accent": "#4FB3F0",
+    "candidateText": "#F2EEF6"
   }
 }
