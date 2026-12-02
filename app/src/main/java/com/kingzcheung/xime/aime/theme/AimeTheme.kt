@@ -26,8 +26,8 @@ data class AimeTheme(
 fun comboBackgroundPath(ids: List<String>): String = "/aime/combo/" + ids.joinToString("-") + ".webp"
 
 /** 立绘皮肤的遮罩：浅色用白色提亮（用户偏好明亮），深色压暗保证按键文字可读。 */
-internal const val ART_WASH_LIGHT = 0.32f
-internal const val ART_WASH_DARK = 0.52f
+internal const val ART_WASH_LIGHT = 0.24f
+internal const val ART_WASH_DARK = 0.42f
 
 fun parseHexColor(s: String): Color {
     val h = s.removePrefix("#")
@@ -79,7 +79,8 @@ fun AimeTheme.toColorScheme(): KeyboardColorScheme = if (background != null) art
  */
 private fun AimeTheme.artScheme(src: String): KeyboardColorScheme = solidScheme().copy(
     keyboardBackground = com.kingzcheung.xime.settings.BackgroundConfig(
-        type = "image", src = src, fit = "cover",
+        // 立绘顶对齐：脸在卡片里，图片下半截留给卡片下面的导航条接着用（不再镜像）。
+        type = "image", src = src, fit = "cover", alignY = 0f,
         overlayAlpha = ART_WASH_LIGHT, overlayColor = 0xFFFFFF,
         overlayAlphaDark = ART_WASH_DARK, overlayColorDark = 0x000000,
     ),

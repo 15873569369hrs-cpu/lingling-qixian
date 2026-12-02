@@ -230,10 +230,17 @@ fun Modifier.keyboardBackgroundBelowCard(
         } else if (frame != null && bitmap != null) {
             // 窄于整宽的固定卡片两侧没有图，先铺主题底色。
             drawRect(fallbackColor)
-            clipRect {
+            val transform = motion?.transform
+            val still = transform == null || transform.isIdentity
+            val continued = if (still && !filledSides) continuedBelowCard(bitmap.width.toFloat(), bitmap.height.toFloat(), frame,
+                size.height, background.fit ?: "cover", background.zoom, background.alignX, background.alignY) else null
+            if (continued != null) clipRect {
+                // 图片在卡片下面还有内容：直接接着画，不镜像（立绘镜像会出现倒着的头发）。
+                drawImage(bitmap, dstOffset = IntOffset(continued.left.roundToInt(), continued.top.roundToInt()),
+                    dstSize = IntSize(continued.width.roundToInt(), continued.height.roundToInt()))
+            } else clipRect {
                 // 卡片底边为轴上下翻转：卡片最后一行正好落在这条第一行。
                 // 动态背景：先按卡片里的样子动，再镜像过来，接缝处跟着卡片一起动。
-                val transform = motion?.transform
                 translate(frame.left, frame.bottom + frame.height) {
                     scale(1f, -1f, pivot = Offset.Zero) {
                         drawMovingImageBackground(bitmap, background, fallbackColor, frame.width, frame.height, transform)

@@ -130,8 +130,6 @@ private fun generateColorScheme(seed: Color, seedContainer: Color, dark: Boolean
 fun XimeTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     themeId: String? = null,
-    /** 只有应用设置页传 true：页面底色全透明透出立绘；键盘不传，保持原来的半透明底（用户 12-02「键盘背景好好的」）。 */
-    artPage: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
@@ -184,7 +182,11 @@ fun XimeTheme(
         // 七嘴八舌立绘皮肤：页面底色半透明，透出 MainActivity 最底层的人格立绘（卡片、弹窗仍不透明）。
         val art = com.kingzcheung.xime.aime.ui.aimeAppBackground(effectiveThemeId) != null
         androidx.compose.runtime.CompositionLocalProvider(com.kingzcheung.xime.aime.theme.LocalArtBackdrop provides art) { MaterialTheme(
-            colorScheme = if (art) com.kingzcheung.xime.aime.theme.artColorScheme(colorScheme, darkTheme, artPage) else colorScheme,
+            colorScheme = if (art) colorScheme.copy(
+                // 页面底色和标题栏全透明，蒙雾只在 AimeAppBackground 里画一层；弹窗、菜单用 surfaceContainer*，仍不透明。
+                background = Color.Transparent,
+                surface = Color.Transparent,
+            ) else colorScheme,
             content = content
         ) }
     }

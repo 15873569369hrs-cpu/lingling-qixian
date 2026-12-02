@@ -71,6 +71,22 @@ internal fun placeThemeImage(
     )
 }
 
+/**
+ * 键盘卡片下面那条导航区能否直接接着画图片本身：按卡片的摆法放图，图片下沿够得着这条的底，
+ * 就返回图片在这条坐标里的位置；够不着返回 null，由调用方沿卡片底边镜像（原来的做法）。
+ * 人物立绘镜像过来会出现倒着的头发（用户 12-02「下半部分莫名其妙的镜像」）。
+ * [card] 是卡片在这条自己坐标里的位置，[stripH] 是这条的高。
+ */
+internal fun continuedBelowCard(
+    srcW: Float, srcH: Float, card: androidx.compose.ui.geometry.Rect, stripH: Float,
+    fit: String, zoom: Float? = null, alignX: Float? = null, alignY: Float? = null,
+): ThemeImageFrame? {
+    if (fit == "fill" || fit == "none" || card.width <= 0f || card.height <= 0f) return null
+    val f = placeThemeImage(srcW, srcH, card.width, card.height, fit, zoom, alignX, alignY)
+    val moved = ThemeImageFrame(card.left + f.left, card.top + f.top, f.width, f.height)
+    return moved.takeIf { it.top + it.height >= stripH - 0.5f }
+}
+
 internal fun placeThemeImage(srcW: Float, srcH: Float, dstW: Float, dstH: Float, placement: ThemeImagePlacement) =
     placeThemeImage(srcW, srcH, dstW, dstH, placement.fit, placement.zoom, placement.alignX, placement.alignY)
 
