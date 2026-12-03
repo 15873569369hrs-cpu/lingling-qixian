@@ -139,12 +139,14 @@ object AppUpdater {
     /** 国内先查魔搭，海外先查 GitHub；一边连不上、被限流或没有内容就换另一边。两边都失败才算失败。 */
     private fun fetchLatest(domestic: Boolean): AppRelease? {
         var firstError: Exception? = null
-        for (fromModelScope in if (domestic) listOf(true, false) else listOf(false, true)) {
+        for (fromModelScope in AppUpdateCatalog.sources(domestic)) {
             try {
                 val latest = fetchFrom(fromModelScope) ?: continue
                 // 自用版（打包器「装到我的设备」）带个人九键模型、CyLM 和私有释义，公开包覆盖上去会把它们换掉：
                 // 只提示有新版，不给一键下载安装，点了去发布页。
-                return if (privateBuild) latest.copy(asset = null) else AppUpdateCatalog.withMirror(latest, fromModelScope)
+                return if (privateBuild) latest.copy(asset = null)
+                    // 只有一个来源时不补另一边的备用线路（泠泠七弦只查 GitHub，魔搭上是原版的包）。
+                    else if (AppUpdateCatalog.sources(domestic).size > 1) AppUpdateCatalog.withMirror(latest, fromModelScope) else latest
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
