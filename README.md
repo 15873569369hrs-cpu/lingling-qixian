@@ -7,7 +7,7 @@
 
 ## 下载
 
-到 **[Releases](../../releases/latest)** 下载最新的 `LinglingQixian-*-arm64.apk`，在手机上点开安装。
+到 **[Releases](../../releases/latest)** 下载最新的 `LinglingQixian-*-arm64-v8a.apk`，在手机上点开安装。
 
 - 要求 Android 9 及以上、64 位 ARM 手机（近几年的安卓手机基本都是）。
 - 不是应用商店来源，安装时系统可能提示"允许安装未知应用"，点允许即可。
