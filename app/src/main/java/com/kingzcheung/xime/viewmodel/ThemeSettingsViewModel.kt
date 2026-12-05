@@ -2,6 +2,8 @@ package com.kingzcheung.xime.viewmodel
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import com.kingzcheung.xime.aime.prefs.AimePrefs
+import com.kingzcheung.xime.aime.theme.AimeSkinState
 import com.kingzcheung.xime.settings.SettingsPreferences
 import com.kingzcheung.xime.ui.theme.KeyboardColorScheme
 import com.kingzcheung.xime.ui.theme.KeyboardThemes
@@ -51,6 +53,8 @@ class ThemeSettingsViewModel(application: Application) : AndroidViewModel(applic
 
     fun setColorTheme(themeId: String) {
         SettingsPreferences.setKeyboardTheme(context, themeId)
+        // 切换配色主题时同步更新内存皮肤状态，避免切出 AI 立绘主题后仍残留旧装饰样式
+        AimeSkinState.sync(themeId, AimePrefs.of(context).mixIds)
         _uiState.update { it.copy(colorTheme = themeId) }
     }
 }
