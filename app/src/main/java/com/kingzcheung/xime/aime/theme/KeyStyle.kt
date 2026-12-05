@@ -59,6 +59,10 @@ fun Modifier.keyStyleDecoration(
     val persona = !art || signatureKey
     val scaled = if (style == KeyStyle.BADGE && pressed) graphicsLayer { scaleX = 0.96f; scaleY = 0.96f } else this
     return scaled.drawWithCache {
+        if (size.width <= 0f || size.height <= 0f) {
+            // 首帧或隐藏态未获得有效尺寸时跳过装饰绘制，防止步长为 0 引发死循环
+            return@drawWithCache onDrawWithContent { drawContent() }
+        }
         val r = style.cornerRadius.toPx().coerceAtMost(size.minDimension / 2)
         val glass = if (art) GlassBrushes(size, r, Offset(size.width / 2, size.height / 2)) else null
         onDrawWithContent {
@@ -157,6 +161,8 @@ private fun DrawScope.shield(accent: Color) {
 
 private fun DrawScope.waves(accent: Color) {
     val amp = size.height * 0.06f; val y0 = size.height * 0.78f; val step = size.height * 0.5f
+    // 防御零尺寸或极小高度导致 x += step 无法推进而死循环生成海量 Path 节点
+    if (size.width <= 0f || size.height <= 0f || step <= 0.5f) return
     val p = Path().apply {
         moveTo(0f, y0); var x = 0f
         while (x < size.width) { quadraticTo(x + step / 4, y0 - amp, x + step / 2, y0); quadraticTo(x + step * 3 / 4, y0 + amp, x + step, y0); x += step }
@@ -188,7 +194,9 @@ private fun DrawScope.pawPad(accent: Color) {
 }
 
 private fun DrawScope.laceEdge(accent: Color) {
-    val r = 3.dp.toPx(); var x = r
+    val r = 3.dp.toPx()
+    if (size.width <= 0f || size.height <= 0f || r <= 0f) return
+    var x = r
     while (x < size.width) { drawCircle(accent.copy(alpha = 0.5f), r, Offset(x, size.height)); x += r * 2.2f }
 }
 
