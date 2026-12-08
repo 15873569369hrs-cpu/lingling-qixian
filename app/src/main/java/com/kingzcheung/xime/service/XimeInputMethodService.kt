@@ -1157,6 +1157,13 @@ class XimeInputMethodService : InputMethodService(), LifecycleOwner, SavedStateR
                 SettingsPreferences.KEY_VISUAL_STYLE, SettingsPreferences.KEY_ROUNDED_KEYBOARD_BOTTOM,
                 com.kingzcheung.xime.settings.FrostedGlassPreferences.KEY_ENABLED,
                 "dark_mode", "keyboard_theme", "show_bottom_buttons", "keyboard_height_dp", "keyboard_height_dp_landscape", "keyboard_bottom_padding_dp", "keyboard_opacity" -> {
+                    if (key == "keyboard_theme") {
+                        // 键盘主题变化时同步更新 Aime 皮肤状态，防止沿用上一个立绘皮肤的 KeyStyle / art
+                        com.kingzcheung.xime.aime.theme.AimeSkinState.sync(
+                            SettingsPreferences.getKeyboardTheme(this@XimeInputMethodService),
+                            com.kingzcheung.xime.aime.prefs.AimePrefs.of(this@XimeInputMethodService).mixIds,
+                        )
+                    }
                     com.kingzcheung.xime.ui.theme.VisualStyles.current = SettingsPreferences.getVisualStyle(this@XimeInputMethodService)
                     loadDarkModePreference()
                     applyWindowBackground()
